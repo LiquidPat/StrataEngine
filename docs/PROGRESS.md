@@ -113,3 +113,31 @@ CPU-Basislauf (19.12.2026, 21:25 MEZ, virtueller Intel64 Family 6 Model 106 Step
 [CPU-Rohdaten und Auswertung](https://github.com/LiquidPat/StrataEngine/actions/runs/50535506359/artifacts/17328553384), [Testresultate](https://github.com/LiquidPat/StrataEngine/actions/runs/50535506359/artifacts/17328757636). Diese Zeitmessung umfasst feste Physikschritte inklusive geplanter Resets; sie enthält keine Darstellung, keine GPU-Zeit und keine FPS. Der grafische Windows-11-Basislauf bleibt offen. Der Windows-Runner verwendet Windows Server, und ein Windows-11-System mit Hardware-GPU ist hier nicht zugänglich. Die nativen DX12-Handles, automatisierte Render-Readback-Prüfung, manuelle Sichtprüfung und grafischer Benchmark wurden deshalb nicht ausgeführt.
 
 - Nach dem erfolgreichen Lauf wurden die Diagnose für Adapter-IDs und die CI-Hardwareausgabe präzisiert. Kleinere Boxzahlen nutzen nun gestapelte Spalten, damit auch die Standard-Szene Box-Box-Kollisionen zeigt. Das 100-Boxen-Szenario behält seine festen Positionen. Beim Fortsetzen nach Pause wird die Zeit des pausierten Intervalls nicht in die Simulationsuhr übernommen. Lokal erneut Locked-Restore und isolierte Tests: 10/10 bestanden. Neuer Windows-Build und Wiederholung des CPU-Laufs folgen.
+
+## v0.1 — 2026-12-19, abschließender Windows-CI-Wiederholungslauf
+
+[CI-Lauf 50535850803](https://github.com/LiquidPat/StrataEngine/actions/runs/50535850803) für den letzten Quellcode-Commit `ac3377e` war vollständig erfolgreich. Wiederholter Locked-Restore, Release-Build (0 Warnungen / 0 Fehler), WindowsDX12-Content-Header `XNBG` / MGFX 11 Profil 2, PowerShell-Parser und 10/10 Tests (480 ms). Alle CI-Schritte erfolgreich. Der CPU-Basislauf reproduzierte 3.000 Ticks mit 100 Boxen, 1 statischem Körper, 2 Shapes und 9 Szenenresets. Ausgelieferte CSV und JSON erneut auf Zeilenzahl, Ticks, Box-/Aktivitätszahlen und Zeitstatistiken geprüft. TRX enthält 10 bestandene Tests.
+
+Messumgebung des Wiederholungslaufs (19.12.2026, 21:28 MEZ): Windows Server 2025 Datacenter, Build 26100, .NET 10.0.16 / SDK 10.0.405, AMD EPYC 7763 (virtuelle CPU mit 2 Kernen und 4 logischen Prozessoren), 17.174.360.064 Bytes RAM. Als Videocontroller wurde Microsoft Hyper-V Video, Treiber 10.0.26100.1150, erfasst. Der Lauf verwendete keine Grafikgeräte. Die beiden CPU-Zeitmessungen stammen von unterschiedlichen Runner-CPUs.
+
+| Messwert | Ergebnis |
+| --- | ---: |
+| Simulationszeit pro Tick, Mittel | 0,241344 ms |
+| p50 / p95 / p99 | 0,1083 / 0,7379 / 0,9909 ms |
+| Schlechtester Tick | 2,0670 ms |
+| Wache Körper min. / Mittel / max. | 0 / 41,48 / 100 |
+
+[CPU-Rohdaten und Auswertung](https://github.com/LiquidPat/StrataEngine/actions/runs/50535850803/artifacts/17329445232), [Testresultate](https://github.com/LiquidPat/StrataEngine/actions/runs/50535850803/artifacts/17328808698).
+
+### Abnahmestand v0.1
+
+| ROADMAP-Abnahme | Status / verbleibender Nachweis |
+| --- | --- |
+| Gepinnter Stack, Restore und Build | Windows-CI Release nachgewiesen. Frischer Windows-11-Zielcheckout ohne CI-Image noch unverifiziert. |
+| 3D-Szene und tatsächliches DX12-Backend | Implementiert, HLSL-Content für DX12 kompiliert. Windows-11-GPU-Start mit `--verify-renderer` und Backend-/Readback-Ergebnis fehlt. |
+| Tiefentest, Pixel-Ausgabe, Fensterwechsel, Grundzoom | Implementierter Prüfpfad; Windows-11-GPU-Readback und visuelle Funktionsprüfung fehlen. |
+| Bepu-Kollisionen und Festzeit | Isolierte Logik/Integration unter Windows und auf dem Arbeitsrechner erfolgreich. Beobachtung im Windows-11-Fenster offen. |
+| Basislauf mit Messwerten | CPU-Läufe auf Windows reproduziert. Grafik-Frame-/Subsystem-Benchmark mit dokumentiertem Hardwareadapter fehlt. |
+| Befehle und Dokumentation | README, DECISIONS, PROGRESS aktualisiert; Restore, Build, Test, CPU-Basislauf sowie Skript-Syntax tatsächlich geprüft. Grafische Start-/Benchmarkbefehle sind ausführbar vorbereitet und noch nicht gelaufen. |
+
+**v0.1 bleibt offen.** Konkreter Blocker ist der fehlende Zugang zu Windows 11 mit DX12-/SM6-fähiger Hardware-GPU. Der Arbeitsrechner ist macOS ARM64; für CI wurde ausschließlich Windows Server mit Hyper-V-Videoadapter bereitgestellt. Sobald ein entsprechender Zielrechner zugänglich ist, sind der frische Checkout-Build, `--verify-renderer`, sichtbare Sandbox-Funktionsprüfung und das Benchmark-Skript aus README auszuführen und auszuwerten. Erst nach bestandener Abnahme v0.1 abschließen. Spätere Meilensteine wurden nicht begonnen.

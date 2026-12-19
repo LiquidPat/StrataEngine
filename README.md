@@ -2,7 +2,7 @@
 
 Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine mit stilisierter Pixel-Art-Darstellung**. Sie verbindet eine von Hand gestaltete, erweiterbare große Welt mit Physik, prozeduralen Fahrzeugverformungen und zerstörbaren Bäumen und Objekten. Rendering, Simulation, Editor und anwendungsspezifische Logik bleiben getrennt.
 
-**Stand: 19. Dezember 2026 — v0.1 in Umsetzung.** Core, Bepu-Adapter, Windows-Sandbox, DX12-Renderer, Test- und Benchmarkcode sind angelegt. Der Windows-11-GPU-Funktionstest und die gemessene Benchmarkabnahme stehen aus. Die weiterführenden Funktionen im Zielbild sind geplante Meilensteine.
+**Stand: 19. Dezember 2026 — v0.1 in Umsetzung.** Core, Bepu-Adapter, Windows-Sandbox, DX12-Renderer, Test- und Benchmarkcode sind implementiert; Windows-CI-Build, HLSL-Content-Kompilierung und CPU-Basislauf sind erfolgreich geprüft. Der Windows-11-GPU-Funktionstest und die gemessene Benchmarkabnahme stehen aus. Die weiterführenden Funktionen im Zielbild sind geplante Meilensteine.
 
 ## Plattform und Technologie
 
@@ -58,7 +58,7 @@ dotnet build StrataEngine.slnx -c Release --no-restore
 dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-restore
 ```
 
-Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow](https://github.com/LiquidPat/StrataEngine/actions/runs/50535506359) hat Restore, Build, XNB-/MGFX-Format und die zehn Logiktests erfolgreich geprüft. Die Prüfergebnisse und die verbleibende Grafikabnahme stehen in [PROGRESS.md](docs/PROGRESS.md).
+Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow](https://github.com/LiquidPat/StrataEngine/actions/runs/50535850803) hat Restore, Build, XNB-/MGFX-Format und die zehn Logiktests erfolgreich geprüft. Die Prüfergebnisse und die verbleibende Grafikabnahme stehen in [PROGRESS.md](docs/PROGRESS.md).
 
 Für isolierte Core-/Physikprüfungen gibt es folgenden grafikunabhängigen Befehl. Die Tests laufen ohne Engine-Fenster und verwenden die originale Physikbibliothek.
 
