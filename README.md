@@ -90,7 +90,13 @@ dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-bu
 
 Beim Start werden tatsächliche Backend-Kennung, Geräte-/Adapter-/Queue-Verfügbarkeit und Adaptername von MonoGame protokolliert. Erwartet werden `Backend=DirectX12`, `device=True`, `physicalDevice=True`, `queue=True` und ein Hardwareadapter. Der native Pfad wird geprüft, bevor der Effekt geladen wird. Der automatische Grafiktest verwendet denselben Renderer und den gleichen Effekt wie die Szene. Er zeichnet zwei überlappende Boxen in absichtlich ungünstiger Reihenfolge und liest das Ergebnis aus dem Render-Target aus. Erwartet werden die quantisierten HLSL-Farben für nahe und entfernte Box, anschließend pixelgenaues Point-Upscaling einschließlich schwarzer Ränder. Der zweite Durchlauf prüft den Wechsel von 960 × 540 auf 720 × 405. Erfolg wird erst bei zwei `PASS`-Meldungen und Exitcode 0 gewertet. Der Test ist auf dem Windows-11-Rechner mit Hardware-GPU durchzuführen.
 
-Zusätzlich die normale Szene starten, ruhende Stapel und Bodenkontakt, Pause/Einzelschritt, Zoom in beide Richtungen und manuelle Fenstergrößenwechsel beobachten. Windows-Version, GPU, Treiber und Ausgabe des Grafiktests protokollieren. Bei einer Abweichung die Fehlermeldung im Fortschrittsprotokoll erfassen.
+Zusätzlich die normale Szene starten, ruhende Stapel und Bodenkontakt, Zoom in beide Richtungen und manuelle Fenstergrößenwechsel beobachten. Der folgende Kontrolltest führt Pause, Einzelschritt, Reset, Zoom und Fortsetzung im laufenden DX12-Host über dieselben gepufferten Eingabe-Handler aus und prüft feste Ticks sowie ruhende Boxen am Boden:
+
+```powershell
+dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --verify-controls
+```
+
+Der Kontrolltest erzeugt kurze Eingabeereignisse programmgesteuert und bestätigt fünf Prüfungen bei Exitcode 0. Die manuelle Bedienprüfung und die Ergebnisdaten, Windows-Version, GPU und Treiber werden in [PROGRESS.md](docs/PROGRESS.md) festgehalten.
 
 ### Basisbenchmark (Release)
 

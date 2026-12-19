@@ -8,7 +8,7 @@ internal static class Program
         if (args is ["--help"])
         {
             Console.WriteLine("Strata Sandbox [--bodies 1..100] [--benchmark <directory> --warmup <seconds> --seconds <seconds>]\n" +
-                              "Strata Sandbox --verify-renderer\nStrata Sandbox --physics-baseline <directory>");
+                              "Strata Sandbox --verify-renderer\nStrata Sandbox --verify-controls\nStrata Sandbox --physics-baseline <directory>");
             return 0;
         }
         try

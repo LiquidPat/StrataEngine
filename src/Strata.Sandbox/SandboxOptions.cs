@@ -1,12 +1,14 @@
 namespace Strata.Sandbox;
 
 internal sealed record SandboxOptions(int Bodies, string? BenchmarkDirectory, int WarmupSeconds, int DurationSeconds,
-    bool VerifyRenderer)
+    bool VerifyRenderer, bool VerifyControls)
 {
     public static SandboxOptions Parse(string[] args)
     {
         if (args is ["--verify-renderer"])
-            return new SandboxOptions(24, null, 10, 60, true);
+            return new SandboxOptions(24, null, 10, 60, true, false);
+        if (args is ["--verify-controls"])
+            return new SandboxOptions(24, null, 10, 60, false, true);
 
         int? bodies = null;
         string? directory = null;
@@ -27,7 +29,7 @@ internal sealed record SandboxOptions(int Bodies, string? BenchmarkDirectory, in
         }
         if (directory is null && (warmup != 10 || duration != 60))
             throw new ArgumentException("--warmup and --seconds require --benchmark.");
-        return new SandboxOptions(bodies ?? (directory is null ? 24 : 100), directory, warmup, duration, false);
+        return new SandboxOptions(bodies ?? (directory is null ? 24 : 100), directory, warmup, duration, false, false);
     }
 
     private static int ParseRange(string text, int min, int max, string name)

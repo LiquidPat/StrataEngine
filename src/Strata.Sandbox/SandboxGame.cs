@@ -19,7 +19,8 @@ internal sealed class SandboxGame : Game
     private readonly BenchmarkRecorder? recorder;
     private readonly Action<float> simulate;
     private PixelRenderer? renderer;
-    private KeyboardState previousKeyboard;
+    private readonly HashSet<Keys> heldKeys = [];
+    private readonly Queue<Keys> pendingKeys = [];
     private int previousWheel;
     private float zoom = 1f;
     private bool paused;
@@ -36,6 +37,11 @@ internal sealed class SandboxGame : Game
     private int awake;
     private bool drewFrame;
     private int verificationStage;
+    private int controlStage;
+    private long controlStageStart;
+    private long controlTick;
+    private float controlZoom;
+    private float initialMinY;
 
     public bool Completed { get; private set; }
 
@@ -62,8 +68,14 @@ internal sealed class SandboxGame : Game
         snapshots = new BoxSnapshot[options.Bodies];
         if (options.BenchmarkDirectory is not null)
             recorder = new BenchmarkRecorder(options);
-        Completed = recorder is null && !options.VerifyRenderer;
+        Completed = recorder is null && !options.VerifyRenderer && !options.VerifyControls;
         simulate = seconds => scene.Step(seconds, recorder is not null);
+        if (Completed)
+        {
+            Window.KeyDown += OnKeyDown;
+            Window.KeyUp += OnKeyUp;
+            Deactivated += ClearHeldInput;
+        }
     }
 
     protected override void LoadContent()
@@ -76,6 +88,7 @@ internal sealed class SandboxGame : Game
                           $"OS={Environment.OSVersion}; runtime={Environment.Version}");
         PixelRenderer.RequireDirectX12(GraphicsDevice);
         renderer = new PixelRenderer(GraphicsDevice, Content.Load<Effect>("PixelScene"));
+        previousWheel = Mouse.GetState().ScrollWheelValue;
         Console.WriteLine("PixelScene HLSL effect loaded (WindowsDX12, SM6).");
     }
 
@@ -107,6 +120,8 @@ internal sealed class SandboxGame : Game
         else
         {
             bool wasPaused = paused;
+            if (options.VerifyControls)
+                PrepareControlProbe();
             HandleInput();
             if (wasPaused)
                 elapsed = TimeSpan.Zero;
@@ -123,6 +138,9 @@ internal sealed class SandboxGame : Game
         for (int i = 0; i < boxCount; i++)
             if (snapshots[i].Awake)
                 awake++;
+
+        if (options.VerifyControls)
+            CheckControlProbe(now);
 
         if (recorder is null && (titleUpdate == 0 || Stopwatch.GetElapsedTime(titleUpdate, now).TotalSeconds >= 0.5))
         {
@@ -174,27 +192,146 @@ internal sealed class SandboxGame : Game
         return false;
     }
 
+    private void OnKeyDown(object? sender, InputKeyEventArgs args)
+    {
+        // Native MonoGame drains both key events before Update. Keep short taps
+        // and ignore operating-system key repeats until the matching KeyUp.
+        if (heldKeys.Add(args.Key))
+            pendingKeys.Enqueue(args.Key);
+    }
+
+    private void OnKeyUp(object? sender, InputKeyEventArgs args) => heldKeys.Remove(args.Key);
+
+    private void ClearHeldInput(object? sender, EventArgs args)
+    {
+        heldKeys.Clear();
+        pendingKeys.Clear();
+    }
+
     private void HandleInput()
     {
-        var keyboard = Keyboard.GetState();
         var mouse = Mouse.GetState();
-        bool Pressed(Keys key) => keyboard.IsKeyDown(key) && previousKeyboard.IsKeyUp(key);
-        if (Pressed(Keys.Escape))
-            Exit();
-        if (Pressed(Keys.Space))
-            paused = !paused;
-        if (paused && Pressed(Keys.N))
-            clock.StepOnce(simulate);
-        if (Pressed(Keys.R))
-            scene.Reset();
-        if (Pressed(Keys.OemPlus) || Pressed(Keys.Add))
-            zoom *= 1.15f;
-        if (Pressed(Keys.OemMinus) || Pressed(Keys.Subtract))
-            zoom /= 1.15f;
-        zoom *= MathF.Pow(1.15f, (mouse.ScrollWheelValue - previousWheel) / 120f);
+        if (!IsActive && !options.VerifyControls)
+        {
+            previousWheel = mouse.ScrollWheelValue;
+            return;
+        }
+
+        while (pendingKeys.TryDequeue(out var key))
+        {
+            switch (key)
+            {
+                case Keys.Escape: Exit(); break;
+                case Keys.Space: paused = !paused; break;
+                case Keys.N when paused: clock.StepOnce(simulate); break;
+                case Keys.R: scene.Reset(); break;
+                case Keys.OemPlus:
+                case Keys.Add: zoom *= 1.15f; break;
+                case Keys.OemMinus:
+                case Keys.Subtract: zoom /= 1.15f; break;
+            }
+        }
+
+        if (!options.VerifyControls)
+            zoom *= MathF.Pow(1.15f, (mouse.ScrollWheelValue - previousWheel) / 120f);
         zoom = Math.Clamp(zoom, PixelRenderer.MinimumZoom, PixelRenderer.MaximumZoom);
-        previousKeyboard = keyboard;
         previousWheel = mouse.ScrollWheelValue;
+    }
+
+    private void PrepareControlProbe()
+    {
+        // Feed the same buffered handlers as NativeGameWindow, with down and up
+        // deliberately arriving before Update. No operating-system input required.
+        void Tap(Keys key)
+        {
+            var args = new InputKeyEventArgs(key);
+            OnKeyDown(this, args);
+            OnKeyDown(this, args); // Held-key repeat must not produce another action.
+            OnKeyUp(this, args);
+        }
+
+        switch (controlStage)
+        {
+            case 0:
+                controlTick = clock.CompletedSteps;
+                Tap(Keys.Space);
+                break;
+            case 2: Tap(Keys.N); break;
+            case 3: Tap(Keys.R); break;
+            case 4:
+                controlZoom = zoom;
+                Tap(Keys.Add);
+                break;
+            case 5: Tap(Keys.Subtract); break;
+            case 6: Tap(Keys.Space); break;
+        }
+    }
+
+    private void CheckControlProbe(long now)
+    {
+        static void Require(bool condition, string message)
+        {
+            if (!condition)
+                throw new InvalidOperationException($"Control probe: {message}");
+        }
+
+        switch (controlStage)
+        {
+            case 0:
+                Require(paused && clock.CompletedSteps == controlTick, "pause did not stop simulation.");
+                controlStageStart = now;
+                controlStage = 1;
+                break;
+            case 1:
+                Require(paused && clock.CompletedSteps == controlTick, "ticks advanced during pause.");
+                if (Stopwatch.GetElapsedTime(controlStageStart, now).TotalMilliseconds >= 350)
+                {
+                    Console.WriteLine($"PASS: pause held tick {controlTick} for 350 ms.");
+                    controlStage = 2;
+                }
+                break;
+            case 2:
+                Require(paused && clock.CompletedSteps == controlTick + 1, "single step did not advance exactly once.");
+                controlTick = clock.CompletedSteps;
+                Console.WriteLine($"PASS: short N tap with repeated keydown advanced to tick {controlTick}.");
+                controlStage = 3;
+                break;
+            case 3:
+                Require(paused && clock.CompletedSteps == controlTick && scene.ResetCount == 1 && awake == boxCount,
+                    "reset did not recreate the paused scene.");
+                initialMinY = snapshots.Take(boxCount).Min(box => box.Position.Y);
+                Require(initialMinY >= 2f, "reset did not restore airborne boxes.");
+                Console.WriteLine($"PASS: reset restored {boxCount} awake boxes at height >= {initialMinY:F2}.");
+                controlStage = 4;
+                break;
+            case 4:
+                Require(Math.Abs(zoom - Math.Clamp(controlZoom * 1.15f, PixelRenderer.MinimumZoom, PixelRenderer.MaximumZoom)) < 0.0001f,
+                    "zoom-in input not applied.");
+                controlStage = 5;
+                break;
+            case 5:
+                Require(Math.Abs(zoom - controlZoom) < 0.0001f, "zoom-out did not restore the zoom.");
+                Console.WriteLine("PASS: zoom-in and zoom-out through buffered input.");
+                controlStage = 6;
+                break;
+            case 6:
+                Require(!paused && clock.CompletedSteps == controlTick, "resume consumed paused time.");
+                controlStageStart = now;
+                controlStage = 7;
+                break;
+            case 7:
+                Require(Stopwatch.GetElapsedTime(controlStageStart, now).TotalSeconds < 20, "boxes did not settle.");
+                if (clock.CompletedSteps > controlTick && awake == 0)
+                {
+                    float minimumY = snapshots.Take(boxCount).Min(box => box.Position.Y);
+                    Require(boxCount == options.Bodies && minimumY < initialMinY && Math.Abs(minimumY - 0.5f) <= 0.05f,
+                        "resting boxes did not reach the floor.");
+                    Console.WriteLine($"PASS: resumed simulation, {boxCount} boxes settled on floor (minimum Y={minimumY:F3}, tick {clock.CompletedSteps}).");
+                    Completed = true;
+                    Exit();
+                }
+                break;
+        }
     }
 
     protected override void Draw(GameTime gameTime)
@@ -230,6 +367,9 @@ internal sealed class SandboxGame : Game
     {
         if (disposing)
         {
+            Window.KeyDown -= OnKeyDown;
+            Window.KeyUp -= OnKeyUp;
+            Deactivated -= ClearHeldInput;
             renderer?.Dispose();
             renderer = null;
             scene.Dispose();
