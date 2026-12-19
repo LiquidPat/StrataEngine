@@ -1,6 +1,6 @@
 # Technische Architektur
 
-Stand: 2026-12-19. Grundgerüst v0.1 in Umsetzung; nachfolgende Architektur als Entwurf. Die Modulnamen beschreiben Verantwortlichkeiten; es sollen nur die im aktuellen Meilenstein benötigten Projekte entstehen. ECS-Bibliothek, Job-System, Editor-Toolkit und Mod-Sprache sind nicht ausgewählt.
+Stand: 2026-12-19. Grundgerüst v0.1 umgesetzt und abgenommen; nachfolgende Architektur als Entwurf. Die Modulnamen beschreiben Verantwortlichkeiten; es sollen nur die im aktuellen Meilenstein benötigten Projekte entstehen. ECS-Bibliothek, Job-System, Editor-Toolkit und Mod-Sprache sind nicht ausgewählt.
 
 ## Implementierte Modulgrenzen in v0.1
 
@@ -9,7 +9,7 @@ Stand: 2026-12-19. Grundgerüst v0.1 in Umsetzung; nachfolgende Architektur als 
 - `Strata.Rendering` referenziert Core und MonoGame Native. Es zeichnet Snapshots in ein festes 3D-Render-Target und skaliert die Pixel-Ausgabe. Der Renderer prüft native DX12-Handles.
 - `Strata.Sandbox` ist der WindowsDX12-Host. Er besitzt Testszene, Eingabe, HLSL-Content-Build, Runtime-Paket, Festzeit-Aufruf und Benchmark. `Strata.Tests` prüft Core und Physik isoliert. Spätere Module entstehen in ihren Meilensteinen.
 
-Der aktuelle Host verwendet die reale verstrichene Zeit der monotonen `Stopwatch`; der Core führt maximal acht feste Schritte pro Update aus und erhält den verbleibenden Rückstand. Die Physikzustände werden nach dem Update als Snapshots in den Renderer übergeben. Im Basislauf werden Reset-Kosten mitgemessen. Der Windows-Release-Build und der CPU-Basislauf wurden in CI erfolgreich geprüft (siehe PROGRESS.md); der GPU-Lauf steht aus.
+Der aktuelle Host verwendet die reale verstrichene Zeit der monotonen `Stopwatch`; der Core führt maximal acht feste Schritte pro Update aus und erhält den verbleibenden Rückstand. Die Physikzustände werden nach dem Update als Snapshots in den Renderer übergeben. Im Basislauf werden Reset-Kosten mitgemessen. Windows-Release-Build und CPU-Basislauf wurden in CI und auf Windows 11 erfolgreich geprüft; dort bestanden auch der reale DX12-/HLSL-Readback, die Sandbox-Kontrollprobe und drei grafische Basisläufe (siehe [PROGRESS.md](PROGRESS.md)).
 
 ## Schichten und Abhängigkeiten
 
@@ -44,9 +44,9 @@ Wiederholbare Szenarien brauchen feste Seeds und aufgezeichnete Eingaben. Plattf
 
 MonoGame stellt die Plattform-/Grafikgrundlage; Strata implementiert Szenenaufbau, Renderablauf und Stil. Der geplante Pfad ist ein WindowsDX12-Host mit HLSL-Effekt, 3D-Geometrie, Tiefentest und niedriger interner Renderauflösung, die kontrolliert skaliert wird. Licht, Schatten, LOD und fortgeschrittene Effekte werden stufenweise ergänzt. Keine pauschale Zusage für DX12-Spezialfunktionen, die MonoGame möglicherweise nicht exponiert.
 
-Die initiale Recherche belegt WindowsDX12 upstream. **Die Strata-Laufzeitintegration bleibt unverifiziert.** Paketkandidaten und Quellen stehen in [DECISIONS.md](DECISIONS.md). Ein gewöhnliches WindowsDX-Projekt oder ein auf dem Rechner installiertes DirectX 12 ist kein Nachweis für die tatsächlich genutzte API.
+Die initiale Recherche belegt WindowsDX12 upstream. **Die Strata-Laufzeitintegration ist für v0.1 verifiziert.** Auf einer AMD Radeon RX 9070 XT unter Windows 11 belegten native Handles das tatsächliche DirectX-12-Backend; der eigene HLSL-Effekt und die Ausgabe wurden per GPU-Readback geprüft. Paketversionen und Quellen stehen in [DECISIONS.md](DECISIONS.md).
 
-Vor Abschluss von v0.1 sind unter Windows 11 zu prüfen:
+Zum Abschluss von v0.1 wurden unter Windows 11 folgende Punkte geprüft:
 
 - Fixierte .NET-, MonoGame-, Content-Tool- und Paketversionen lassen sich wiederherstellen und bauen.
 - Das laufende Backend wird über eine verifizierte Framework-Diagnose oder ein GPU-Diagnosewerkzeug nachgewiesen und protokolliert; erwarteter Wert ist DirectX 12. Keine erfundene API verwenden.
@@ -54,7 +54,7 @@ Vor Abschluss von v0.1 sind unter Windows 11 zu prüfen:
 - Render-Target, Tiefentest, Skalierung und Fenstergrößenwechsel funktionieren. Abweichungen werden reproduzierbar dokumentiert.
 - Ein Fehler ergibt eine verständliche Meldung; es gibt keinen stillen Fallback auf DX11/OpenGL/Vulkan.
 
-Bei einem echten Kompatibilitätsproblem: Versionen, Fehler und reproduzierbaren Versuch festhalten, Backend-Entscheidung an den Nutzer geben, unabhängige Core-Arbeiten fortsetzen. Die Dokumentation macht keinen vorhandenen Grafiktest geltend.
+Bei einem späteren echten Kompatibilitätsproblem: Versionen, Fehler und reproduzierbaren Versuch festhalten, Backend-Entscheidung an den Nutzer geben, unabhängige Core-Arbeiten fortsetzen. Die konkreten Grafikprüfergebnisse stehen in [PROGRESS.md](PROGRESS.md).
 
 ## Welt, Koordinaten und Offscreen-Zustand
 

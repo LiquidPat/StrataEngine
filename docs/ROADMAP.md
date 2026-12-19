@@ -1,10 +1,12 @@
 # Roadmap
 
-Stand: 2026-12-19. Der Dokumentationsstart ist abgeschlossen; v0.1 ist in Umsetzung, Windows-11-/GPU-Abnahme offen. Diese Phasen sind ein initialer Umsetzungsvorschlag auf Grundlage der zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar. Keine Kalendertermine oder bereits erbrachten Funktionen werden behauptet.
+Stand: 2026-12-19. Der Dokumentationsstart und v0.1 einschließlich Windows-11-/GPU-Abnahme sind abgeschlossen. Diese Phasen sind ein initialer Umsetzungsvorschlag auf Grundlage der zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar.
 
 ## v0.1 — Technische Grundlage und verifizierte Testszene
 
 **Ziel:** Eine kleine, reproduzierbar baubare Windows-Grundlage, die den vorgesehenen Stack tatsächlich verwendet und spätere Arbeit messbar macht.
+
+**Status:** Abgenommen. Der Release-Build, reale DX12-/HLSL-Prüfungen, Sandbox-Kontrolltest, visuelle Fenster-/Zoomprüfung und drei grafische Basisläufe sind in [PROGRESS.md](PROGRESS.md) dokumentiert.
 
 ### Umfang
 

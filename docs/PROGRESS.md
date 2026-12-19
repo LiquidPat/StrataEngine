@@ -1,6 +1,6 @@
 # Fortschritt
 
-Stand: 2026-12-19. **v0.1 in Umsetzung.** Core/Physik, Renderer und Sandbox vorbereitet; Windows-11-Grafik- und Benchmarkabnahme offen. Die ursprüngliche Dokumentationsbestandsaufnahme bleibt unten als Historie erhalten.
+Stand: 2026-12-19. **v0.1 abgenommen.** Core/Physik, Renderer und Sandbox sind implementiert. Windows-11-Release-Build, DX12-/HLSL-Funktionstests, Sandbox-Kontrollen und dreifacher grafischer 100-Boxen-Basislauf sind nachgewiesen. Die ursprüngliche Dokumentationsbestandsaufnahme bleibt unten als Historie erhalten.
 
 ## Bestandsaufnahme
 
@@ -129,7 +129,7 @@ Messumgebung des Wiederholungslaufs (19.12.2026, 21:28 MEZ): Windows Server 2025
 
 [CPU-Rohdaten und Auswertung](https://github.com/LiquidPat/StrataEngine/actions/runs/50535850803/artifacts/17329445232), [Testresultate](https://github.com/LiquidPat/StrataEngine/actions/runs/50535850803/artifacts/17328808698).
 
-### Abnahmestand v0.1
+### Historischer Abnahmestand v0.1 vor Windows-11-Zugriff
 
 | ROADMAP-Abnahme | Status / verbleibender Nachweis |
 | --- | --- |
@@ -140,7 +140,7 @@ Messumgebung des Wiederholungslaufs (19.12.2026, 21:28 MEZ): Windows Server 2025
 | Basislauf mit Messwerten | CPU-Läufe auf Windows reproduziert. Grafik-Frame-/Subsystem-Benchmark mit dokumentiertem Hardwareadapter fehlt. |
 | Befehle und Dokumentation | README, DECISIONS, PROGRESS aktualisiert; Restore, Build, Test, CPU-Basislauf sowie Skript-Syntax tatsächlich geprüft. Grafische Start-/Benchmarkbefehle sind ausführbar vorbereitet und noch nicht gelaufen. |
 
-**v0.1 bleibt offen.** Konkreter Blocker ist der fehlende Zugang zu Windows 11 mit DX12-/SM6-fähiger Hardware-GPU. Der Arbeitsrechner ist macOS ARM64; für CI wurde ausschließlich Windows Server mit Hyper-V-Videoadapter bereitgestellt. Sobald ein entsprechender Zielrechner zugänglich ist, sind der frische Checkout-Build, `--verify-renderer`, sichtbare Sandbox-Funktionsprüfung und das Benchmark-Skript aus README auszuführen und auszuwerten. Erst nach bestandener Abnahme v0.1 abschließen. Spätere Meilensteine wurden nicht begonnen.
+Zu diesem Zeitpunkt blieb v0.1 offen. Konkreter Blocker war der fehlende Zugang zu Windows 11 mit DX12-/SM6-fähiger Hardware-GPU. Der damalige Arbeitsrechner war macOS ARM64; für CI wurde ausschließlich Windows Server mit Hyper-V-Videoadapter bereitgestellt. Die späteren Windows-11-Nachweise sind in den folgenden Abschnitten dokumentiert.
 
 ## v0.1 — 2026-12-19, frischer Windows-11-Zielcheckout und DX12-Funktionstest (P-02/P-03/P-04/R-01/S-01)
 
@@ -157,3 +157,44 @@ Messumgebung des Wiederholungslaufs (19.12.2026, 21:28 MEZ): Windows Server 2025
 - Da die externe synthetische Tastatur auch nach der Umstellung nicht im SDL-Fenster beobachtet werden konnte, ergänzt `--verify-controls` einen reproduzierbaren gleichwertigen Kontrollnachweis im tatsächlichen DX12-Host (dieselben gepufferten Handler, künstlich erzeugte KeyDown-/KeyUp-Ereignisse; keine Behauptung einer geprüften physischen Tastatur).
 - `dotnet build StrataEngine.slnx -c Release --no-restore`: 0 Warnungen / 0 Fehler. `dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-restore`: 10/10 bestanden, 591 ms. `dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --verify-controls`: Exitcode 0. Fünf PASS-Meldungen: Pause hielt Tick 0 für 350 ms, kurzer N-Tastendruck mit wiederholtem KeyDown führte exakt zu Tick 1, Reset stellte 24 aktive Boxen ab 2,00 m wieder her, Zoom hinein/zurück korrekt, Fortsetzung brachte alle Boxen in Ruhe auf den Boden (minimale Mittelpunktshöhe 0,499 m, Tick 91). Log: `benchmarks/acceptance/verify-controls.log`.
 - Der Renderer-Readback wurde nach den Änderungen erneut erfolgreich bei 960 × 540 und 720 × 405 ausgeführt (Exitcode 0). Nächster Schritt: reproduzierbare Release-Benchmarkläufe auf demselben Zielrechner und Auswertung der Rohdaten.
+
+## v0.1 — 2026-12-19, Windows-11-GPU-Basisbenchmark und Abnahme (B-04/P-02/P-04/R-01/S-01)
+
+Drei Wiederholungen von `./scripts/run-benchmark.ps1 -Bodies 100 -Warmup 10 -Seconds 60 -Output benchmarks/win11-v01` erfolgreich (jeweils Locked-Restore, Release-Build mit 0 Warnungen / 0 Fehlern, kompletter 60-s-Messlauf). Alle drei Umgebungsdateien nennen Quellcode-Commit `6f9acb3ea8dd840b168cc049aa7717b05054e584` und einen sauberen Arbeitsbaum.
+
+Messbedingungen am 19.12.2026, 22:05–22:09 MEZ:
+
+- Windows 11 Pro x64, Build 26200, SDK 10.0.405, .NET 10.0.16, MonoGame Native / DX12 / MGCB 3.8.6.1, BepuPhysics 2.4.0.
+- AMD Ryzen 9 5950X (16 Kerne / 32 logische Prozessoren), 34.279.645.184 Bytes RAM, AMD Radeon RX 9070 XT, Treiber 32.0.31021.5001, Energieprofil Ausbalanciert.
+- Native DX12-Geräte-/Adapter-/Queue-Handles vorhanden. Ausgabe 960 × 540 im Fenster, intern 480 × 270, Immediate Present (VSync aus). 100 einfache dynamische Boxen in fester Anordnung, eine statische Bodenbox, zwei Shapes, Reset alle 300 Simulations-Ticks. 10 s Aufwärmen pro Lauf, danach neue Szene und Uhr.
+
+| Lauf (Start MEZ) | Dauer (s) | Frame-Stichproben | FPS (Frameintervalle) | p50 (ms) | p95 (ms) | p99 (ms) | Schlechtester Frame (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 22:05:09 | 60,000190 | 183.635 | 3.060,57 | 0,2955 | 0,6050 | 0,7389 | 1,7106 |
+| 22:06:25 | 60,000259 | 186.164 | 3.102,72 | 0,2921 | 0,5978 | 0,7276 | 1,7484 |
+| 22:07:40 | 60,000121 | 182.910 | 3.048,49 | 0,2981 | 0,5943 | 0,7297 | 1,8471 |
+
+| Lauf | Update-Mittel (ms) | Simulation pro Update, Mittel (ms) | Draw-Mittel (ms) | Wache Boxen, Mittel | Peak Working Set (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0,002821 | 0,001425 | 0,075907 | 41,81 | 271,27 |
+| 2 | 0,002580 | 0,001202 | 0,058495 | 41,46 | 271,80 |
+| 3 | 0,002834 | 0,001418 | 0,069953 | 41,97 | 271,48 |
+
+In jedem Lauf: 3.599 Simulationsschritte, 11 Resets, 0 überlastete Updates, maximaler Simulationsrückstand 16,6666 ms (unter einem 60-Hz-Tick), wache Körper 0–100, Boxenzahl durchgehend 100, eine statische Bodenbox, zwei Shapes. Jeweils 38.738.272 allokierte Bytes einschließlich Recorder, GC Gen0/1/2 je 1. Die Frameintervalle erfassen auch Present und Scheduling; die Subsystemzeiten sind CPU-seitig gemessen, Draw ohne Present. GPU-Zeitstempel fehlen (`gpuTimeMs: null`). Die gemischte Endlast und das verbindliche spätere 60/30-FPS-Ziel bleiben eigene Abnahmen.
+
+Die drei CSV-Dateien wurden unabhängig mit ihren JSON-Berichten und Umgebungsdateien abgeglichen. Über **552.709 Frame-Stichproben** bestätigt: fortlaufende Frame-/Ticknummern, positive finite Zeiten, berechnete FPS, p50/p95/p99 und Maxima, Subsystem-Mittelwerte, vollständige Box-/Shape-/Aktivitätszahlen, Resets und Überlastzähler. Prüfergebnis Exitcode 0. Lokale Rohdaten in `benchmarks/win11-v01/` (je Lauf CSV, Bericht und `environment.json`), SHA-256 und abgeleitete Prüfdaten in `benchmarks/acceptance/benchmark-verification.json`. Die Rohdaten bleiben gemäß Repository-Ignore-Regeln lokal.
+
+Zusätzlicher CPU-Basislauf: `dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --physics-baseline benchmarks/acceptance/physics` (Exitcode 0, derselbe saubere Checkout). 300 Aufwärmticks, 3.000 Mess-Ticks bei 60 Hz, 100 Boxen, 1 statischer Körper, 2 Shapes, 9 Resets. Simulationszeit pro Tick: Mittel 0,133404 ms, p50 0,0649 ms, p95 0,4738 ms, p99 0,5198 ms, Maximum 1,3292 ms. Wache Körper 0 / 41,48 / 100 (min. / Mittel / max.). CSV und JSON erneut erfolgreich abgeglichen.
+
+### Abschließender Abnahmestand v0.1
+
+| ROADMAP-Abnahme | Ergebnis |
+| --- | --- |
+| Gepinnter Stack, frischer Windows-11-Checkout | Bestanden – Tool-/Locked-Restore und Release-Build inklusive HLSL-Content |
+| 3D-Szene und tatsächliches DX12-Backend | Bestanden – AMD-Hardwareadapter, native DX12-Handles, eigener SM6-HLSL-Effekt |
+| Tiefentest, Pixel-Ausgabe, Fensterwechsel, Grundzoom | Bestanden – zwei GPU-Readbacks und interaktiver Mausrad-/Fensterwechsel |
+| Bepu-Kollisionen und Festzeit | Bestanden – zehn Logiktests, sichtbare Ruheposition und gleichwertige Kontrollprobe mit Pause, genau einem Tick, Reset, Zoom und Fortsetzung |
+| Reproduzierbarer Basislauf und Messdaten | Bestanden – drei grafische 60-s-Läufe, zusätzlicher CPU-Basislauf und unabhängiger Rohdatenabgleich |
+| Befehle und Dokumentation | Bestanden – README, DECISIONS, PROGRESS, ROADMAP, REQUIREMENTS und ARCHITECTURE auf den nachgewiesenen Stand gebracht |
+
+**v0.1 ist abgeschlossen.** Der zuvor fehlende Windows-11-GPU-Nachweis liegt vor. Der Kontrollnachweis arbeitet mit programmgesteuerten Ereignissen desselben Eingabepfads; eine physische Tastaturbetätigung wurde nicht gemessen. Die späteren Produktfunktionen und offenen Annahmen bleiben den dafür vorgesehenen Meilensteinen zugeordnet. Der nächste Meilenstein laut Roadmap ist v0.2 (Renderer und Kamera).

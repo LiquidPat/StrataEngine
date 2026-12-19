@@ -2,7 +2,7 @@
 
 Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine mit stilisierter Pixel-Art-Darstellung**. Sie verbindet eine von Hand gestaltete, erweiterbare große Welt mit Physik, prozeduralen Fahrzeugverformungen und zerstörbaren Bäumen und Objekten. Rendering, Simulation, Editor und anwendungsspezifische Logik bleiben getrennt.
 
-**Stand: 19. Dezember 2026 — v0.1 in Umsetzung.** Core, Bepu-Adapter, Windows-Sandbox, DX12-Renderer, Test- und Benchmarkcode sind implementiert; Windows-CI-Build, HLSL-Content-Kompilierung und CPU-Basislauf sind erfolgreich geprüft. Der Windows-11-GPU-Funktionstest und die gemessene Benchmarkabnahme stehen aus. Die weiterführenden Funktionen im Zielbild sind geplante Meilensteine.
+**Stand: 19. Dezember 2026 — v0.1 abgenommen.** Core, Bepu-Adapter, Windows-Sandbox, DX12-Renderer, Test- und Benchmarkcode sind implementiert. Windows-11-Release-Build, zehn Logiktests, beide DX12/HLSL-Readback-Prüfungen, Sandbox-Sicht- und Kontrolltest sowie drei grafische 100-Boxen-Basisläufe sind erfolgreich nachgewiesen. Die weiterführenden Funktionen im Zielbild sind geplante Meilensteine.
 
 ## Plattform und Technologie
 
@@ -13,13 +13,13 @@ Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine
 | Linux | Optional später, außerhalb des aktuellen Umfangs |
 | Sprache / Laufzeit | C# / .NET 10 LTS; SDK 10.0.405 |
 | Grafikframework | MonoGame Native 3.8.6.1 |
-| Grafik-Backend | DirectX 12 vorgesehen; Strata-Integration noch unverifiziert |
+| Grafik-Backend | DirectX 12 (WindowsDX12), für v0.1 auf Windows 11 mit Hardware-GPU verifiziert |
 | Shader | HLSL |
 | Physik | BepuPhysics 2.4.0 |
 | Eigene Systeme | Renderer, prozedurale Zerstörung, Engine-Editor |
 | Erweiterbarkeit | Modding vorgesehen, kein Multiplayer |
 
-MonoGame führt ein eigenes WindowsDX12-Ziel und entsprechende Pakete. Das ältere WindowsDX-Ziel darf nicht mit DX12 gleichgesetzt werden. Konkrete Quellen, Paketkandidaten und der noch ausstehende Windows-Nachweis stehen in [DECISIONS.md](docs/DECISIONS.md). Es wird kein anderes Backend stillschweigend eingesetzt.
+MonoGame führt ein eigenes WindowsDX12-Ziel und entsprechende Pakete. Konkrete Quellen, Paketversionen und der erfolgreiche Windows-11-Laufzeitnachweis stehen in [DECISIONS.md](docs/DECISIONS.md).
 
 ## Zielbild
 
@@ -44,7 +44,7 @@ MonoGame führt ein eigenes WindowsDX12-Ziel und entsprechende Pakete. Das älte
 
 ## Entwicklung und v0.1-Abnahme
 
-Voraussetzungen sind Windows 11 x64, für die Grafikausführung eine DX12- und Shader-Model-6-fähige GPU mit geeignetem Treiber sowie das [.NET-10-SDK 10.0.405](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Die Windows-Sandbox nutzt die festgelegten offiziellen MonoGame Native-/Runtime-Pakete und MGCB 3.8.6.1 mit DXC (SM6), BepuPhysics 2.4.0 und transitive Lockfiles. MGCB erlaubt Major-Rollforward. Für die reproduzierbare Toolchain empfiehlt sich eine .NET-Installation mit ausschließlich der .NET-10-Runtime; die CI installiert das SDK isoliert. Bei fehlenden nativen Voraussetzungen sind die Fehlermeldungen des DX12-Pfads maßgeblich. Eine Windows-11-Laufzeitpräzisierung bleibt Teil der offenen Abnahme.
+Voraussetzungen sind Windows 11 x64, für die Grafikausführung eine DX12- und Shader-Model-6-fähige GPU mit geeignetem Treiber sowie das [.NET-10-SDK 10.0.405](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Die Windows-Sandbox nutzt die festgelegten offiziellen MonoGame Native-/Runtime-Pakete und MGCB 3.8.6.1 mit DXC (SM6), BepuPhysics 2.4.0 und transitive Lockfiles. MGCB erlaubt Major-Rollforward. Für die reproduzierbare Toolchain empfiehlt sich eine .NET-Installation mit ausschließlich der .NET-10-Runtime; die CI installiert das SDK isoliert. Bei fehlenden nativen Voraussetzungen sind die Fehlermeldungen des DX12-Pfads maßgeblich. Diese Kombination wurde unter Windows 11 Pro (Build 26200) mit AMD Radeon RX 9070 XT, Treiber 32.0.31021.5001, verifiziert.
 
 ### Restore, Build und Tests
 
@@ -58,7 +58,7 @@ dotnet build StrataEngine.slnx -c Release --no-restore
 dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-restore
 ```
 
-Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow](https://github.com/LiquidPat/StrataEngine/actions/runs/50535850803) hat Restore, Build, XNB-/MGFX-Format und die zehn Logiktests erfolgreich geprüft. Die Prüfergebnisse und die verbleibende Grafikabnahme stehen in [PROGRESS.md](docs/PROGRESS.md).
+Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow](https://github.com/LiquidPat/StrataEngine/actions/runs/50535850803) hat Restore, Build, XNB-/MGFX-Format und die zehn Logiktests erfolgreich geprüft. Der frische Windows-11-Zielcheckout und die Grafikabnahme wurden anschließend ebenfalls erfolgreich ausgeführt. Die Prüfergebnisse stehen in [PROGRESS.md](docs/PROGRESS.md).
 
 Für isolierte Core-/Physikprüfungen gibt es folgenden grafikunabhängigen Befehl. Die Tests laufen ohne Engine-Fenster und verwenden die originale Physikbibliothek.
 
@@ -117,5 +117,7 @@ dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-bu
 ```
 
 Dieser einfache Boxenlauf bildet v0.1 ab. Die spätere gemischte 100-Objekte-Last und die Ziele 60/30 FPS bleiben erst mit dem vollständigen Szenario und bestätigter Referenzhardware abnahmefähig.
+
+Die drei Windows-11-Abnahmeläufe vom 19. Dezember 2026 mit je 100 Boxen, 10 s Aufwärmen und 60 s Messdauer sind erfolgreich. Die gemessenen CPU-seitigen Frameintervalle bei 960 × 540 Ausgabe, 480 × 270 intern und Immediate Present ergaben 3.048–3.103 FPS, p95 0,594–0,605 ms und 0 überlastete Updates. GPU-Zeit wurde nicht gemessen. Ausführliche Messwerte und die Rohdatenprüfung stehen in [PROGRESS.md](docs/PROGRESS.md).
 
 Die Annahmen **10 × 10 km**, **20 Fahrzeuge / 10 Bäume / 70 sonstige Objekte** und **persistente Schäden am Originalobjekt** sind noch zu bestätigen; Details in DECISIONS.md. Eine Projektlizenz wurde noch nicht festgelegt.

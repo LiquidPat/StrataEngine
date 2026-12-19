@@ -1,6 +1,6 @@
 # Anforderungen und Abnahme
 
-Stand: 2026-12-19. Die Abnahme von v0.1 ist offen; einzelne Core-, Physik- und Renderer-Anteile sind implementiert. Aktueller Prüfstand in [PROGRESS.md](PROGRESS.md). Die IDs dienen später zur Zuordnung von Tests, Benchmarks und Fortschritt. „Fest“ bezeichnet eine Nutzeranforderung, nicht deren technische Erfüllung. Annahmen stehen in [DECISIONS.md](DECISIONS.md).
+Stand: 2026-12-19. Die technische Grundlage v0.1 wurde unter Windows 11 abgenommen. Aktueller Prüfstand in [PROGRESS.md](PROGRESS.md). Die IDs dienen später zur Zuordnung von Tests, Benchmarks und Fortschritt. „Fest“ bezeichnet eine Nutzeranforderung; technische Erfüllung wird durch die jeweiligen Prüfungen belegt. Annahmen stehen in [DECISIONS.md](DECISIONS.md).
 
 ## Produkt und Plattform
 
@@ -9,7 +9,7 @@ Stand: 2026-12-19. Die Abnahme von v0.1 ist offen; einzelne Core-, Physik- und R
 | P-01 | Fest | Wiederverwendbare 3D-Simulationsengine mit Pixel-Art-Stil | Eigenständige Engine-Module; Sandbox nutzt deren öffentliche Grenzen ohne feste Spielregeln im Kern |
 | P-02 | Fest | Windows 11 zuerst; kein macOS; Linux optional später | Zielkonfiguration und Abnahmelauf unter Windows 11; keine macOS-Produktziele oder vorgezogene Linux-Portierung |
 | P-03 | Fest | C#/.NET, MonoGame, HLSL, BepuPhysics 2 | Fixierte Paket-/SDK-Versionen, reproduzierbarer Restore/Build und jeweilige Integrationstests |
-| P-04 | Vorgesehen, Integration unverifiziert | DirectX 12 | Tatsächliches Laufzeit-Backend und HLSL-/Content-Pfad unter Windows nachweisen; kein stiller Backend-Wechsel |
+| P-04 | Fest, v0.1 verifiziert | DirectX 12 | Tatsächliches Laufzeit-Backend, HLSL-/Content-Pfad und Render-Readback unter Windows 11 erfolgreich nachgewiesen |
 | P-05 | Fest | Eigener Renderer, eigene Zerstörung, eigener Editor | Strata-Systeme übernehmen diese Aufgaben; externe Bibliotheken sind Grundlage, keine unangekündigte Ersatzengine |
 | P-06 | Fest | Modding, kein Multiplayer | Dokumentierte Daten-/Erweiterungsgrenzen; keine Netzwerkarchitektur als aktueller Umfang |
 

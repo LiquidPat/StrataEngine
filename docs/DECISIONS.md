@@ -9,7 +9,7 @@ Stand: 2026-12-19. Ein Eintrag „fest“ beschreibt eine Nutzervorgabe; er bewe
 | D-001 | Fest | Eigenständige, wiederverwendbare 3D-Simulationsengine mit Pixel-Art-Stil | Keine fest verdrahteten Spielregeln im Engine-Kern; Sandbox als Verbraucher |
 | D-002 | Fest | Windows 11 zuerst; kein macOS; Linux höchstens später | Arbeitsrechner und Produktplattform trennen; keine macOS-Runtime, kein macOS-Editor oder Metal-/DesktopGL-Port für diesen Zweck |
 | D-003 | Fest | C#/.NET, MonoGame, HLSL, BepuPhysics 2 | Konkrete kompatible Versionen prüfen und pinnen; nicht eigenmächtig durch andere Technologien ersetzen |
-| D-004 | Vorgesehen; Integration unverifiziert | DirectX 12 als Grafik-Backend | WindowsDX12 tatsächlich nachweisen; kein stiller DX11-/OpenGL-/Vulkan-Ersatz |
+| D-004 | Fest; v0.1 verifiziert | DirectX 12 als Grafik-Backend | Reales WindowsDX12-Backend, HLSL und Render-Readback nachgewiesen |
 | D-005 | Fest | Eigener Renderer, eigene prozedurale Zerstörung, eigener Engine-Editor | Bibliotheken liefern Grundlagen; Strata besitzt die anwendungsspezifischen Systeme |
 | D-006 | Fest | Große handgebaute und erweiterbare Welt, Simulation außerhalb des Bildes | Regions-/Aktivitätsverwaltung planen; Sichtbarkeit nicht mit Simulationsrelevanz gleichsetzen |
 | D-007 | Fest | Dynamisches Wetter, Jahreszeiten, Tag/Nacht; weiter Zoom und optionale Rotation/Neigung | Eigene Umwelt-/Kamerafunktionen in späteren Phasen; genaue Parameter offen |
@@ -64,7 +64,7 @@ Routineentscheidungen innerhalb des aktuellen Meilensteins dürfen begründet ge
 | Punkt | Wann benötigt | Nächster Nachweis |
 | --- | --- | --- |
 | Unterstütztes .NET SDK, Architektur/RID und genaue Paket-/Content-Versionen | v0.1 | Windows-Restore/Build und Laufzeitprüfung; keine Versionsnummer nur aus Erinnerung wählen |
-| Zugang zu Windows 11 mit DX12-fähiger GPU | v0.1-Abnahme | Hardware und tatsächlichen Funktionstest protokollieren |
+| Zugang zu Windows 11 mit DX12-fähiger GPU | v0.1-Abnahme, erledigt | Hardware und tatsächlicher Funktionstest in PROGRESS.md protokolliert |
 | Fenster-/Content-/Shader-Besonderheiten des nativen Backends | v0.1 | Minimalversuch vor Ausbau des Renderers |
 | Kamera-, Licht-, Pixel- und LOD-Parameter | v0.2 | Repräsentative Nah-/Fernansicht und GPU-Messung |
 | Regionsgröße, Koordinatenpräzision, Offscreen-Näherungen | v0.3 | Positions- und Zustandsübergangstests; Kosten messen |
@@ -89,8 +89,15 @@ Routineentscheidungen innerhalb des aktuellen Meilensteins dürfen begründet ge
 - **D-015 (v0.1-Arbeitsparameter, A-004/A-005):** 60 Hz, maximal acht Schritte pro Update und erhaltene Simulationsschuld; orthografische Kamera mit Zoom 0,7–2,5; 480 × 270 intern, initial 960 × 540 im Fenster, PointClamp mit ganzzahligen Vergrößerungsstufen. 1 m große Boxen (1 kg), statischer Boden 24 × 1 × 24 m, Gravitation 9,81 m/s², 8 Solveriterationen/1 Substep. Diese Parameter dienen der Testszene.
 - **D-016 (Basislauf):** 1–100 einfache Boxen in einem festen, je nach Körperzahl kleineren Raster bis 5 × 5 Spalten mit bis zu vier Ebenen; Benchmark-Reset nach 300 Ticks. Keine Zufallsquelle. Start mit frischer Szene und Uhr nach Warmup, standardmäßig 10 s + 60 s, VSync aus, Ausgabe 960 × 540. Framezeiten und CPU-seitige Subsystemzeiten, GC/Allokationen, Rückstand und dynamische Wach-/Schlafzahlen getrennt erfassen. GPU-Zeit bleibt ohne Messung null. Diese Entscheidungen konkretisieren nur die v0.1-Messgrundlage; die späteren Annahmen A-001/A-002/A-003/A-006 bleiben unverändert.
 
-### Verifiziert am Windows-Build, 2026-12-19
+### Verifiziert am Windows-CI-Build, 2026-12-19 (historischer Prüfstand)
 
 - Die offiziellen [.NET-Windows-Voraussetzungen](https://learn.microsoft.com/en-us/dotnet/articles/core/windows-prerequisites) führen .NET 10 auf unterstützten Windows-11-x64-Ausgaben. Die tatsächliche `mgruntime.dll` für win-x64 aus NuGet wurde als PE32+ erkannt; die Importtabelle enthält unter anderem `d3d12.dll`, `dxgi.dll` und `XAudio2_9.dll`. Letztere ist laut [Microsoft](https://learn.microsoft.com/en-us/windows/win32/xaudio2/xaudio2-redistributable) Bestandteil von Windows 11. Die Importprüfung ist ein Bibliotheksnachweis; der native Geräte-/Queue-Nachweis steht aus. Die [Microsoft-Shaderanforderungen](https://learn.microsoft.com/en-us/windows/win32/direct3d12/hardware-feature-levels) begründen zusätzlich die SM6-fähige Hardware-/Treiberanforderung.
 - [Windows-CI 50535506359](https://github.com/LiquidPat/StrataEngine/actions/runs/50535506359) bestätigte den Restore/Release-Build der fixierten Kombination, MGCB mit .NET 10.0.16, `XNBG` und `MGFX 11/2` (DX12-Profil), die zehn automatisierten Tests und den CPU-Basislauf. DX12-Backend und HLSL zur Laufzeit unter Windows 11 bleiben unverifiziert. Keine alternative Grafiktechnologie wurde eingebunden.
 - [Wiederholung 50535850803](https://github.com/LiquidPat/StrataEngine/actions/runs/50535850803) bestätigt den Build und CPU-Lauf nach den Diagnosekorrekturen. Der CI-Rechner meldete Microsoft Hyper-V Video (Treiber 10.0.26100.1150), Windows Server 2025; daher steht ein Windows-11-GPU-Abnahmelauf weiterhin aus.
+
+### Verifiziert am Windows-11-Zielrechner, 2026-12-19
+
+- **D-004, D-012 bis D-014:** Die fixierte Kombination wurde auf Windows 11 Pro x64 (Build 26200), .NET SDK 10.0.405 / Runtime 10.0.16 und AMD Radeon RX 9070 XT (Treiber 32.0.31021.5001) aus einem frischen Checkout erfolgreich wiederhergestellt und gebaut. Die Runtime meldete `DirectX12`, Hardwareadapter `vendor=0x1002`, `adapterId=0x7550`, gültige Adapter-, Device- und Queue-Handles. Der eigene SM6-HLSL-Effekt wurde geladen; GPU-Readbacks für Tiefentest, Palette, Render-Target und Point-Upscaling bei 960 × 540 und 720 × 405 bestanden.
+- **D-015:** Normales Fenster mit Box-Physik, Rückstandsdiagnose, Grundzoom und Fensterwechsel geprüft. Die gepufferten MonoGame-`GameWindow.KeyDown`-/`KeyUp`-Ereignisse werden für diskrete Sandbox-Aktionen genutzt; wiederholte Down-Ereignisse derselben gehaltenen Taste werden unterdrückt. Die Kontrollprobe `--verify-controls` bestätigt den gemeinsamen Eingabepfad, Festzeit, Pause/Einzelschritt, Reset, Zoom und Bodenkontakt im DX12-Host.
+- **D-016:** Drei grafische Basisläufe mit exakt 100 einfachen Boxen, 480 × 270 intern, 960 × 540 Ausgabe, Immediate Present, 10 s Aufwärmen und je 60 s Messdauer wurden auf derselben Hardware durchgeführt und anhand der Rohdaten geprüft. Die Abnahme gilt für die v0.1-Messgrundlage. A-002/A-006 bleiben auf den späteren vollständigen Referenzbenchmark bezogen.
+- Damit ist die tatsächliche Strata-DX12-Integration für v0.1 nachgewiesen. Kein anderes Grafik-Backend und keine neue Abhängigkeit wurden für die Abnahme eingeführt. Konkrete Ergebnisse und weiter geltende Messgrenzen stehen in [PROGRESS.md](PROGRESS.md).
