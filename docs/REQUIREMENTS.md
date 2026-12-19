@@ -1,6 +1,6 @@
 # Anforderungen und Abnahme
 
-Stand: 2026-12-19. Die technische Grundlage v0.1 sowie Renderer und Kamera v0.2 wurden unter Windows 11 abgenommen. Aktueller Prüfstand in [PROGRESS.md](PROGRESS.md). Die IDs dienen später zur Zuordnung von Tests, Benchmarks und Fortschritt. „Fest“ bezeichnet eine Nutzeranforderung; technische Erfüllung wird durch die jeweiligen Prüfungen belegt. Annahmen stehen in [DECISIONS.md](DECISIONS.md).
+Stand: 2026-12-19. v0.1 bis v0.3 wurden unter Windows 11 abgenommen. Aktueller Prüfstand in [PROGRESS.md](PROGRESS.md). Die IDs dienen später zur Zuordnung von Tests, Benchmarks und Fortschritt. „Fest“ bezeichnet eine Nutzeranforderung; technische Erfüllung wird durch die jeweiligen Prüfungen belegt. Annahmen stehen in [DECISIONS.md](DECISIONS.md).
 
 ## Produkt und Plattform
 
@@ -9,7 +9,7 @@ Stand: 2026-12-19. Die technische Grundlage v0.1 sowie Renderer und Kamera v0.2 
 | P-01 | Fest | Wiederverwendbare 3D-Simulationsengine mit Pixel-Art-Stil | Eigenständige Engine-Module; Sandbox nutzt deren öffentliche Grenzen ohne feste Spielregeln im Kern |
 | P-02 | Fest | Windows 11 zuerst; kein macOS; Linux optional später | Zielkonfiguration und Abnahmelauf unter Windows 11; keine macOS-Produktziele oder vorgezogene Linux-Portierung |
 | P-03 | Fest | C#/.NET, MonoGame, HLSL, BepuPhysics 2 | Fixierte Paket-/SDK-Versionen, reproduzierbarer Restore/Build und jeweilige Integrationstests |
-| P-04 | Fest, v0.2 verifiziert | DirectX 12 | Tatsächliches Laufzeit-Backend, HLSL-/Content-Pfad und Render-Readback unter Windows 11 erfolgreich nachgewiesen |
+| P-04 | Fest, v0.3 verifiziert | DirectX 12 | Tatsächliches Laufzeit-Backend, HLSL-/Content-Pfad und Render-Readback unter Windows 11 erfolgreich nachgewiesen |
 | P-05 | Fest | Eigener Renderer, eigene Zerstörung, eigener Editor | Strata-Systeme übernehmen diese Aufgaben; externe Bibliotheken sind Grundlage, keine unangekündigte Ersatzengine |
 | P-06 | Fest | Modding, kein Multiplayer | Dokumentierte Daten-/Erweiterungsgrenzen; keine Netzwerkarchitektur als aktueller Umfang |
 
@@ -17,12 +17,12 @@ Stand: 2026-12-19. Die technische Grundlage v0.1 sowie Renderer und Kamera v0.2 
 
 | ID | Status | Anforderung | Nachweis bei Umsetzung |
 | --- | --- | --- | --- |
-| R-01 | Fest, für v0.2 abgenommen | Echte 3D-Welt, stilisierte Pixel-Art-Ausgabe | Tiefentest und 3D-Überdeckung in Testszene, eigener HLSL-Effekt, kontrollierte Ausgabeauflösung und GPU-Pixelstabilität bei Kamerapan |
-| R-02 | Fest, für v0.2 abgenommen (Arbeitsparameter D-017) | Weiter Zoom, optionale Rotation/Neigung | Konfigurierbare Grenzen und unabhängige An/Aus-Modi; feste sowie nahe und weite Ansichten mit endlicher Projektion, korrekter Tiefenlage und geprüfter Bedienung |
-| W-01 | Fest, v0.3 implementiert | Große handgebaute, erweiterbare Welt | Weitere JSON-Autorenregion ohne Änderung der Engine-Logik laden, räumliche Abfrage und Streaming prüfen |
+| R-01 | Fest, für v0.3 verifiziert | Echte 3D-Welt, stilisierte Pixel-Art-Ausgabe | Tiefentest und 3D-Überdeckung in Testszene, eigener HLSL-Effekt, kontrollierte Ausgabeauflösung und GPU-Pixelstabilität bei Kamerapan und regionalem Ursprungswechsel |
+| R-02 | Fest, für v0.3 verifiziert (D-017/D-024) | Weiter Zoom, optionale Rotation/Neigung | Konfigurierbare Grenzen, An/Aus-Modi, nahe und weite Ansichten mit endlicher Projektion. Sichtbare Boden-/Objektgeometrie bei flachem Blick am nahen und fernen Bildrand erhalten. |
+| W-01 | Fest, für v0.3 abgenommen | Große handgebaute, erweiterbare Welt | Weitere JSON-Autorenregion ohne Änderung der Engine-Logik laden, räumliche Abfrage und Streaming prüfen |
 | W-02 | Annahme A-001 | 10 × 10 km als Planungsszenario | v0.3-Präzisionstest bei globalen Koordinaten um 10.000 und lokalen Render-/Physikursprüngen. Vollständiges Größen-/Streaming-Szenario erst nach Bestätigung. |
-| W-03 | Fest, v0.3 funktional geprüft | Simulation außerhalb der Kamera | Gleiches kontrolliertes Ereignis mit sichtbarer und abgewandter Kamera ausführen und Weltzustände vergleichen. Reduzierte isolierte Boxbewegung gegen Bepu prüfen. |
-| W-04 | Entwurfsfolge aus W-01/W-03, v0.3 implementiert | Konsistenter Regionswechsel und begrenzte Simulationskosten | Aktive/reduzierte/schlafende Objekte wechseln mit stabiler ID und Pose. Wiederholte kontrollierte Fokuswechsel, Körperübergänge, Regionsabfragen und begrenzte analytische Nachholung prüfen. |
+| W-03 | Fest, für v0.3 abgenommen | Simulation außerhalb der Kamera | Gleiches kontrolliertes Ereignis mit sichtbarer und abgewandter Kamera ausführen und Weltzustände vergleichen. Reduzierte isolierte Boxbewegung gegen Bepu prüfen. |
+| W-04 | Entwurfsfolge aus W-01/W-03, für v0.3 abgenommen | Konsistenter Regionswechsel und begrenzte Simulationskosten | Aktive/reduzierte/schlafende Objekte wechseln mit stabiler ID und Pose. Wiederholte kontrollierte Fokuswechsel, Körperübergänge, Regionsabfragen und begrenzte analytische Nachholung prüfen. |
 | E-01 | Fest | Dynamisches Wetter | Zustandswechsel während der Laufzeit und konsistente Übergabe an Darstellung/Simulation |
 | E-02 | Fest | Jahreszeiten und Tag-Nacht-Wechsel | Beschleunigter Zeitlauf durch Zyklusgrenzen; Zustand auch ohne Kamerasicht konsistent |
 | S-01 | Technischer Entwurf | Fester Simulationstakt, vom Rendern getrennt | Gleiche geskriptete Eingabe bei unterschiedlichen Renderfrequenzen; begrenzte Abweichung und sichtbare Überlastdiagnose |

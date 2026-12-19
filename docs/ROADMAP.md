@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 2026-12-19. Der Dokumentationsstart sowie v0.1 und v0.2 einschließlich Windows-11-/GPU-Abnahme sind abgeschlossen. v0.3 ist in Abnahme. Diese Phasen beruhen auf den zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar.
+Stand: 2026-12-19. Der Dokumentationsstart sowie v0.1 bis v0.3 einschließlich Windows-11-/GPU-Abnahme sind abgeschlossen. Diese Phasen beruhen auf den zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar.
 
 ## v0.1 — Technische Grundlage und verifizierte Testszene
 
@@ -51,6 +51,8 @@ Auf einem Arbeitsrechner ohne Windows/GPU können Dokumentation, Projektstruktur
 ## v0.3 — Welt und Simulationszustand (W-01 bis W-04)
 
 **Ziel:** Datengetriebene handgebaute Regionen einer zusammenhängenden 3D-Welt. Die Kamera kann unabhängig vom autoritativen Weltzustand navigieren.
+
+**Status:** Abgenommen. Acht authored Regionen, kontrollierte Residency- und Simulationsübergänge, Präzisionsprüfung am entfernten Prüfort, die Korrektur abgeschnittener Weltgeometrie, 40 automatisierte Tests, vier abschließende grafische Basisläufe und zwei CPU-Regressionsläufe sind in [PROGRESS.md](PROGRESS.md) belegt. A-001 bleibt als unbestätigte Gesamtweltgröße erhalten. Der nächste Meilenstein ist v0.4 (Fahrzeuge).
 
 ### Umfang und Abnahme
 

@@ -2,7 +2,7 @@
 
 Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine mit stilisierter Pixel-Art-Darstellung**. Sie verbindet eine von Hand gestaltete, erweiterbare große Welt mit Physik, prozeduralen Fahrzeugverformungen und zerstörbaren Bäumen und Objekten. Rendering, Simulation, Editor und anwendungsspezifische Logik bleiben getrennt.
 
-**Stand: 19. Dezember 2026 — v0.3 in Abnahme.** Das neue Weltmodul verwaltet handgestaltete Regionen, Streaming, räumliche Objektverwaltung und unabhängige volle/reduzierte Simulation. Der Windows-11-Release-Build, 40 Logiktests, DX12-Welt- und Kameraprüfungen sowie CPU-Basislauf sind erfolgreich. Grafische 100-Boxen-Weltbenchmarkläufe folgen.
+**Stand: 19. Dezember 2026 — v0.3 abgenommen.** Das neue Weltmodul verwaltet handgestaltete Regionen, Streaming, räumliche Objektverwaltung und unabhängige volle/reduzierte Simulation. Der Windows-11-Release-Build, 40 Logiktests, DX12-Welt- und Kameraprüfungen, CPU-Basisläufe und drei grafische 100-Boxen-Weltläufe sind nachgewiesen. Die Weltkamera passt ihre Tiefenreichweite für nahe und entfernte dargestellte Geometrie an.
 
 ## Plattform und Technologie
 
@@ -13,7 +13,7 @@ Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine
 | Linux | Optional später, außerhalb des aktuellen Umfangs |
 | Sprache / Laufzeit | C# / .NET 10 LTS; SDK 10.0.405 |
 | Grafikframework | MonoGame Native 3.8.6.1 |
-| Grafik-Backend | DirectX 12 (WindowsDX12), für v0.2 auf Windows 11 mit Hardware-GPU verifiziert |
+| Grafik-Backend | DirectX 12 (WindowsDX12), für v0.3 auf Windows 11 mit Hardware-GPU verifiziert |
 | Shader | HLSL |
 | Physik | BepuPhysics 2.4.0 |
 | Eigene Systeme | Renderer, prozedurale Zerstörung, Engine-Editor |
@@ -58,7 +58,7 @@ dotnet build StrataEngine.slnx -c Release --no-restore
 dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-restore
 ```
 
-Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow für v0.2](https://github.com/LiquidPat/StrataEngine/actions/runs/50542711418) hat Restore, Build, XNB-/MGFX-Format, Logiktests und CPU-Basislauf erfolgreich geprüft. Die Prüfergebnisse stehen in [PROGRESS.md](docs/PROGRESS.md).
+Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow für v0.3](https://github.com/LiquidPat/StrataEngine/actions/runs/50547088499) hat Restore, Build, XNB-/MGFX-Format, Logiktests und beide CPU-Basisläufe erfolgreich geprüft. Die Prüfergebnisse stehen in [PROGRESS.md](docs/PROGRESS.md).
 
 Für isolierte Core-, Physik-, Welt- und Kameraprüfungen gibt es folgenden grafikunabhängigen Befehl. Die Tests laufen unter Windows ohne Engine-Fenster und verwenden die originale Physikbibliothek und MonoGame-Mathematik.
 
@@ -94,6 +94,8 @@ dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-bu
 ```
 
 Der GPU-Welttest prüft normale Weltbedienung über die gepufferten Handler, gleiche Objektzustände bei sichtbarer und entfernter Kamera, getrennte Residency, Rückkehr zur vorherigen Region und identische GPU-Pixel beim Wechsel des lokalen Ursprungs am entfernten Prüfort. Die Weltkamera passt ihre Tiefenreichweite dem sichtbaren Höhenbereich (−2 bis 48 Welteinheiten) an, damit Straßen und Objekte beim weiten Zoom und flachen Blick am nahen und fernen Bildrand sichtbar bleiben. Die Probe reproduziert die frühere Tiefenbegrenzung und prüft die Korrektur. Sie exportiert neun Bilder einschließlich Vorher-/Nachher-Ansichten der authored Testwelt. Der CPU-Basislauf verwendet denselben festen Spiel-Fokuswechsel und dieselben geskripteten Ereignisse wie der Weltbenchmark. CSV/JSON enthalten die Regions-, Aktivitäts-, Zustandsübergangs- und Streamingzahlen sowie Zeitmessungen. Die Weltbenchmark-Kamera wird unabhängig von der Simulation bewegt. Die Legacy-Boxenszene bleibt als Vergleichsbenchmark verfügbar.
+
+Die drei v0.3-Weltläufe auf Ryzen 9 5950X / Radeon RX 9070 XT mit 100 einfachen Originalobjekten, 960 × 540 Ausgabe, 480 × 270 intern, 10 s Aufwärmen und je 60 s Messdauer lieferten 6.883–7.108 FPS bei p95 0,231–0,253 ms. Jeder Lauf umfasst 11 Fokuswechsel, 363 Körperübergänge und 2 echte Regionsübertritte. Höchstens 49 vollständige Physikkörper, 52 reduzierte Objekte und 7 sichtseitig geladene Regionen wurden beobachtet. Keine überlasteten Updates und keine inaktiven Fensterframes. Im zweiten Lauf lagen drei längere Frameintervalle bis 88,846 ms vor, der Festzeittakt blieb vollständig erhalten. Die separaten GPU-Zeiten wurden nicht gemessen. Alle Details einschließlich des festen 100-Boxen-Vergleichslaufs und der früheren Messungen stehen in [PROGRESS.md](docs/PROGRESS.md).
 
 ### Start und Bedienung der Boxen-Testszene
 
