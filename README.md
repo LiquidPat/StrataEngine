@@ -2,7 +2,7 @@
 
 Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine mit stilisierter Pixel-Art-Darstellung**. Sie verbindet eine von Hand gestaltete, erweiterbare große Welt mit Physik, prozeduralen Fahrzeugverformungen und zerstörbaren Bäumen und Objekten. Rendering, Simulation, Editor und anwendungsspezifische Logik bleiben getrennt.
 
-**Stand: 20. Dezember 2026 — v0.4 abgenommen.** Die Engine unterstützt authored Weltregionen, unabhängige volle/reduzierte Simulation, eine DX12-Pixelkamera sowie Fahrzeuge mit masse- und materialabhängigen Reifenkräften und prozeduraler Karosserieverformung. 49 Logiktests, Windows-11-Release, DX12-Prüfungen, CPU-Messungen und vier grafische 20-Fahrzeug-Läufe sind nachgewiesen, davon drei durchgehend im Vordergrund. Details in [PROGRESS.md](docs/PROGRESS.md).
+**Stand: 20. Dezember 2026 — v0.4 abgenommen, v0.4.1 Renderstil-Studie umgesetzt.** Die Engine unterstützt authored Weltregionen, unabhängige volle/reduzierte Simulation, eine DX12-Pixelkamera sowie Fahrzeuge mit masse- und materialabhängigen Reifenkräften und prozeduraler Karosserieverformung. 49 Logiktests, Windows-11-Release, DX12-Prüfungen, CPU-Messungen und vier grafische 20-Fahrzeug-Läufe sind nachgewiesen, davon drei durchgehend im Vordergrund. Die zusätzliche Renderstudie demonstriert materialstrukturierte und beschattete 3D-Pixelgrafik. Details in [PROGRESS.md](docs/PROGRESS.md).
 
 ## Plattform und Technologie
 
@@ -104,6 +104,8 @@ dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-bu
 ```
 
 Auf Nutzerwunsch demonstriert eine eigene handarrangierte Wald- und Werkstattstudie die nächste grafische Ausbaustufe. Die Geometrie ist 3D; beide Renderpfade verwenden die gleiche orthografische Kamera, Renderauflösung und Point-Ausgabe. Der experimentelle Pfad berechnet gerichtet beleuchtete Oberflächen, ortsfeste Gras-/Laub-/Stein- und Pflastermaterialien und Schlagschatten über eine 1.024 × 1.024 Shadow Map. Die Szene verwendet eigene Meshes und die v0.4-Karosserie-/Radgeometrie. Leertaste vergleicht den klassischen und neuen Stil, `L` schaltet die Schatten, `Tab` wechselt zwischen Übersicht und Fahrzeug-Nahansicht, Pfeile drehen/neigen, W/A/S/D verschieben die Kamera, +/− zoomen, Pos1 setzt die Ansicht zurück. Die GPU-Probe exportiert sechs PNGs und testet Schatten, Materialwechsel und exakt reproduzierbare Pixel nach Kamerarückkehr. Der kurze Budgetlauf vergleicht beide Renderpfade an derselben statischen Szene.
+
+Unter Windows 11 / RX 9070 XT erreichte die Renderstudie 6.404 FPS im klassischen und 5.331 FPS im neuen Pfad (p95 0,215 / 0,230 ms, je 15 s Messdauer nach 3 s Aufwärmen). Die GPU-Abnahme des ersten lokalen Prototyps prüft 17.069 durch Lichtverdeckung abgedunkelte Pixel und 38.526 durch Materialmuster veränderte Pixel. Die gestreamte Welt nutzt weiterhin den bisherigen Renderer; Beleuchtung und Schatten großer Regionen erfordern weitere Iterationen.
 
 ### Welt-Sandbox (v0.3)
 
