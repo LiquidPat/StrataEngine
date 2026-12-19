@@ -71,6 +71,7 @@ internal sealed class SandboxGame : Game
         // Read actual handles from the native graphics device before loading the effect.
         var handles = GraphicsDevice.GetNativeHandles();
         Console.WriteLine($"Backend={handles.Backend}; adapter={GraphicsDevice.Adapter.Description}; " +
+                          $"vendor=0x{GraphicsDevice.Adapter.VendorId:X4}; adapterId=0x{GraphicsDevice.Adapter.DeviceId:X4}; " +
                           $"device={handles.LogicalDevice != 0}; physicalDevice={handles.PhysicalDevice != 0}; queue={handles.Queue != 0}; " +
                           $"OS={Environment.OSVersion}; runtime={Environment.Version}");
         PixelRenderer.RequireDirectX12(GraphicsDevice);
@@ -105,7 +106,10 @@ internal sealed class SandboxGame : Game
         }
         else
         {
+            bool wasPaused = paused;
             HandleInput();
+            if (wasPaused)
+                elapsed = TimeSpan.Zero;
         }
 
         long simulationStart = Stopwatch.GetTimestamp();

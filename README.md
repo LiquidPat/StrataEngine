@@ -44,7 +44,7 @@ MonoGame führt ein eigenes WindowsDX12-Ziel und entsprechende Pakete. Das älte
 
 ## Entwicklung und v0.1-Abnahme
 
-Voraussetzungen sind Windows 11 x64, für die Grafikausführung eine DX12-fähige GPU mit geeignetem Treiber sowie das [.NET-10-SDK 10.0.405](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Die Windows-Sandbox nutzt die festgelegten offiziellen MonoGame Native-/Runtime-Pakete und MGCB 3.8.6.1 mit DXC (SM6), BepuPhysics 2.4.0 und transitive Lockfiles. MGCB erlaubt Major-Rollforward. Für die reproduzierbare Toolchain empfiehlt sich eine .NET-Installation mit ausschließlich der .NET-10-Runtime; die CI installiert das SDK isoliert. Bei fehlenden nativen Voraussetzungen sind die Fehlermeldungen des DX12-Pfads maßgeblich. Eine Windows-11-Laufzeitpräzisierung bleibt Teil der offenen Abnahme.
+Voraussetzungen sind Windows 11 x64, für die Grafikausführung eine DX12- und Shader-Model-6-fähige GPU mit geeignetem Treiber sowie das [.NET-10-SDK 10.0.405](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Die Windows-Sandbox nutzt die festgelegten offiziellen MonoGame Native-/Runtime-Pakete und MGCB 3.8.6.1 mit DXC (SM6), BepuPhysics 2.4.0 und transitive Lockfiles. MGCB erlaubt Major-Rollforward. Für die reproduzierbare Toolchain empfiehlt sich eine .NET-Installation mit ausschließlich der .NET-10-Runtime; die CI installiert das SDK isoliert. Bei fehlenden nativen Voraussetzungen sind die Fehlermeldungen des DX12-Pfads maßgeblich. Eine Windows-11-Laufzeitpräzisierung bleibt Teil der offenen Abnahme.
 
 ### Restore, Build und Tests
 
@@ -58,7 +58,7 @@ dotnet build StrataEngine.slnx -c Release --no-restore
 dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-restore
 ```
 
-Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der Windows-Workflow prüft Restore, Build, XNB-/MGFX-Format und die Logiktests. Die Prüfergebnisse und die verbleibende Grafikabnahme stehen in [PROGRESS.md](docs/PROGRESS.md).
+Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow](https://github.com/LiquidPat/StrataEngine/actions/runs/50535506359) hat Restore, Build, XNB-/MGFX-Format und die zehn Logiktests erfolgreich geprüft. Die Prüfergebnisse und die verbleibende Grafikabnahme stehen in [PROGRESS.md](docs/PROGRESS.md).
 
 Für isolierte Core-/Physikprüfungen gibt es folgenden grafikunabhängigen Befehl. Die Tests laufen ohne Engine-Fenster und verwenden die originale Physikbibliothek.
 
@@ -98,7 +98,7 @@ Zusätzlich die normale Szene starten, ruhende Stapel und Bodenkontakt, Pause/Ei
 .\scripts\run-benchmark.ps1 -Bodies 100 -Warmup 10 -Seconds 60
 ```
 
-Das Skript prüft Windows 11 und das SDK, führt den Release-Build aus und startet den Benchmark in einem 960 × 540 Fenster (480 × 270 intern, VSync deaktiviert). Nach 10 s Aufwärmen beginnen Szene und Zeitsteuerung von vorn. Die Messung dauert mindestens 60 s; ein fester 5 × 5-Aufbau mit bis zu vier Boxebenen wird alle 300 Simulations-Ticks erneuert. Für Vergleichsläufe das Fenster im Vordergrund lassen; drei Wiederholungen mit passenden Bedingungen sind sinnvoll. Auflösung, Anzahl und Zeiten im Bericht überprüfen. Das Skript schreibt pro Lauf in einen eigenen Unterordner von `benchmarks/`:
+Das Skript prüft Windows 11 und das SDK, führt den Release-Build aus und startet den Benchmark in einem 960 × 540 Fenster (480 × 270 intern, VSync deaktiviert). Nach 10 s Aufwärmen beginnen Szene und Zeitsteuerung von vorn. Die Messung dauert mindestens 60 s; ein fester Aufbau von bis zu 5 × 5 Spalten mit bis zu vier Boxebenen wird alle 300 Simulations-Ticks erneuert. Für Vergleichsläufe das Fenster im Vordergrund lassen; drei Wiederholungen mit passenden Bedingungen sind sinnvoll. Auflösung, Anzahl und Zeiten im Bericht überprüfen. Das Skript schreibt pro Lauf in einen eigenen Unterordner von `benchmarks/`:
 
 - `environment.json` mit Commit/Arbeitsbaum, SDK, Betriebssystem, CPU, GPU/Treiber, RAM und Energieprofil.
 - CSV mit Frameintervallen, Update-, Simulations- und Draw-Zeiten (CPU-seitige verstrichene Zeit), Ticks und Rückstand, Überlastzähler, Körper-/Shape-Zahlen und Reset-Zähler.

@@ -44,7 +44,7 @@ Stand: 2026-12-19. **v0.1 in Umsetzung.** Core/Physik, Renderer und Sandbox vorb
 - Kein Performance-Benchmark: Implementierung, Referenzhardware und bestätigte Messbedingungen fehlen.
 - Kein CI-Lauf: es wurde in diesem Dokumentationsauftrag kein Workflow angelegt.
 
-Diese Punkte sind **offen**, nicht bestanden. Sie verhindern die Dokumentation nicht; v0.1 darf ohne seine Windows-Nachweise nicht als abgeschlossen gelten.
+Diese Punkte waren beim Dokumentationsstart **offen**. Die neueren Abschnitte halten den tatsächlichen Prüfstand fest. v0.1 bleibt bis zu seinen Windows-11-Nachweisen offen.
 
 ## Nächster Schritt beim Dokumentationsstart
 
@@ -84,5 +84,32 @@ Neue Einträge nennen Datum, Meilenstein/Anforderungs-IDs, Änderung, genaue Pr�
 ## v0.1 — 2026-12-19, erster Windows-CI-Versuch
 
 - Implementierungscommit `6dbc031` erfolgreich nach `origin/main` gepusht; vollständigen Diff, Dateihygiene und 20 lokale Dokumentationslinks geprüft.
-- [CI-Lauf 50535361627](https://github.com/LiquidPat/StrataEngine/actions/runs/50535361627) startete auf Windows Server 2025, Build 26100. Er brach im Job-Setup ab: GitHub Actions konnte den offiziellen SHA `26b0ec14cb23fa6904739307f278c14f94c95bf1` von `actions/setup-dotnet` trotz bestätigter Git-Referenz nicht auflösen. Restore, Build, Tests und CPU-Basislauf wurden in diesem Versuch nicht ausgeführt.
+- [CI-Lauf 50535361627](https://github.com/LiquidPat/StrataEngine/actions/runs/50535361627) startete auf Windows Server 2025, Build 26100. Er brach im Job-Setup ab: Die beim ersten Commit eingetragene SHA-Referenz `26b0ec14cb23fa6904739307f278c14c95bf1` von `actions/setup-dotnet` war unvollständig; GitHub Actions konnte sie nicht auflösen. Restore, Build, Tests und CPU-Basislauf wurden in diesem Versuch nicht ausgeführt.
 - Die erste Retry-Änderung `009f557` korrigierte die fehlerhafte Referenz noch nicht. Vollständigen SHA `26b0ec14cb23fa6904739307f278c14f94c95bf1` anhand des offiziellen Release-Tags v5.4.0 erneut abgerufen und eingesetzt; alle drei Actions auf vollständige Release-SHAs geprüft. Erneuter CI-Lauf folgt.
+
+## v0.1 — 2026-12-19, erfolgreicher Windows-Build und CPU-Basislauf
+
+Der [CI-Lauf 50535506359](https://github.com/LiquidPat/StrataEngine/actions/runs/50535506359) für Commit `2c54dbe` endete erfolgreich auf dem GitHub-Runner Windows Server 2025 Datacenter, Build 26100, x64, Image `windows-2025-vs2026` 20261213.340.1. SDK 10.0.405 und .NET Runtime 10.0.16 waren in der isolierten Installation bestätigt.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| `dotnet tool restore`, `dotnet mgcb /help` | Erfolg; MGCB 3.8.6.1 mit Major-Rollforward |
+| `dotnet restore StrataEngine.slnx --locked-mode` | Alle fünf Projekte erfolgreich wiederhergestellt |
+| `dotnet build StrataEngine.slnx -c Release --no-restore` | Erfolg, 0 Warnungen / 0 Fehler; `PixelScene.fx` tatsächlich verarbeitet |
+| Content-/Runtime-Paket | `mgruntime.dll` (2.630.144 Bytes), `PixelScene.xnb` (10.273 Bytes), `Strata.Sandbox.exe` vorhanden; XNB `XNBG`, MGFX 11, Profil 2 = DirectX12 anhand des Release-Quellstands bestätigt |
+| `dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-restore` | 10 bestanden, 0 fehlgeschlagen, 0 übersprungen (475 ms; TRX kontrolliert) |
+| PowerShell-Benchmarkskript | Syntax erfolgreich geparst |
+| `dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --physics-baseline benchmarks/ci` | Erfolg, 3.000 Ticks, jede Stichprobe 100 Boxen, eine statische Bodenbox, zwei Shapes, 9 Resets. Rohdaten und JSON in CI-Artefakt heruntergeladen, Zahlen gegengeprüft |
+
+CPU-Basislauf (19.12.2026, 21:25 MEZ, virtueller Intel64 Family 6 Model 106 Stepping 6, 4 logische Prozessoren, 300 Aufwärmticks, 3.000 Mess-Ticks bei 60 Hz = 50 s Simulationszeit):
+
+| Messwert | Ergebnis |
+| --- | ---: |
+| Simulationszeit pro Tick, Mittel | 0,202563 ms |
+| p50 / p95 / p99 | 0,0847 / 0,5263 / 0,6797 ms |
+| Schlechtester Tick | 2,0513 ms |
+| Wache Körper min. / Mittel / max. | 0 / 41,48 / 100 |
+
+[CPU-Rohdaten und Auswertung](https://github.com/LiquidPat/StrataEngine/actions/runs/50535506359/artifacts/17328553384), [Testresultate](https://github.com/LiquidPat/StrataEngine/actions/runs/50535506359/artifacts/17328757636). Diese Zeitmessung umfasst feste Physikschritte inklusive geplanter Resets; sie enthält keine Darstellung, keine GPU-Zeit und keine FPS. Der grafische Windows-11-Basislauf bleibt offen. Der Windows-Runner verwendet Windows Server, und ein Windows-11-System mit Hardware-GPU ist hier nicht zugänglich. Die nativen DX12-Handles, automatisierte Render-Readback-Prüfung, manuelle Sichtprüfung und grafischer Benchmark wurden deshalb nicht ausgeführt.
+
+- Nach dem erfolgreichen Lauf wurden die Diagnose für Adapter-IDs und die CI-Hardwareausgabe präzisiert. Kleinere Boxzahlen nutzen nun gestapelte Spalten, damit auch die Standard-Szene Box-Box-Kollisionen zeigt. Das 100-Boxen-Szenario behält seine festen Positionen. Beim Fortsetzen nach Pause wird die Zeit des pausierten Intervalls nicht in die Simulationsuhr übernommen. Lokal erneut Locked-Restore und isolierte Tests: 10/10 bestanden. Neuer Windows-Build und Wiederholung des CPU-Laufs folgen.

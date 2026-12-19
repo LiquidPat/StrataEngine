@@ -26,8 +26,12 @@ jobs:
         shell: pwsh
         run: |
           dotnet --info
-          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber
-          Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion
+          Get-CimInstance Win32_OperatingSystem | Format-List Caption, Version, BuildNumber
+          Get-CimInstance Win32_Processor | Format-List Name, NumberOfCores, NumberOfLogicalProcessors
+          Get-CimInstance Win32_ComputerSystem | Format-List TotalPhysicalMemory
+          $adapters = @(Get-CimInstance Win32_VideoController)
+          if ($adapters.Count -eq 0) { Write-Host 'No video controllers reported by Windows.' }
+          $adapters | Format-List Name, DriverVersion
           dotnet tool restore
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet mgcb /help

@@ -76,6 +76,8 @@ internal sealed class BenchmarkRecorder
             cpu = Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER"),
             logicalProcessors = Environment.ProcessorCount,
             adapter = renderer.AdapterDescription,
+            adapterVendorId = renderer.AdapterVendorId,
+            adapterDeviceId = renderer.AdapterDeviceId,
             backend = renderer.Backend.ToString(),
             monoGameAssembly = typeof(Microsoft.Xna.Framework.Game).Assembly.GetName().Version?.ToString(),
             monoGamePackage = "3.8.6.1",

@@ -21,12 +21,16 @@ internal sealed class DropScene : IDisposable
     private BoxSimulation CreateWorld()
     {
         var world = new BoxSimulation(FloorSize);
-        // Fixed 5 x 5 columns, up to four levels. No random state or user inputs.
+        // Use up to four levels so smaller scenes also demonstrate box-to-box contacts.
+        // At 100 bodies the arrangement is 5 x 5 columns with four levels.
+        int side = (int)Math.Ceiling(Math.Sqrt(Math.Ceiling(boxCount / 4.0)));
+        int columns = side * side;
+        float center = (side - 1) / 2f;
         for (int i = 0; i < boxCount; i++)
         {
-            int level = i / 25;
-            var position = new Vector3((i % 5 - 2) * 1.65f + level * 0.07f,
-                2f + level * 1.45f, (i / 5 % 5 - 2) * 1.65f);
+            int level = i / columns;
+            var position = new Vector3((i % side - center) * 1.65f + level * 0.07f,
+                2f + level * 1.45f, (i / side % side - center) * 1.65f);
             world.AddBox(position, Quaternion.Identity);
         }
         return world;

@@ -24,6 +24,8 @@ public sealed class PixelRenderer : IDisposable
 
     public GraphicsBackend Backend { get; }
     public string AdapterDescription => device.Adapter.Description;
+    public int AdapterVendorId => device.Adapter.VendorId;
+    public int AdapterDeviceId => device.Adapter.DeviceId;
     public Rectangle OutputArea { get; private set; }
 
     public PixelRenderer(GraphicsDevice device, Effect effect)
