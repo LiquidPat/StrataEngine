@@ -58,7 +58,7 @@ dotnet build StrataEngine.slnx -c Release --no-restore
 dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-restore
 ```
 
-Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow](https://github.com/LiquidPat/StrataEngine/actions/runs/50535850803) hat Restore, Build, XNB-/MGFX-Format und die zehn Logiktests erfolgreich geprüft. Der frische Windows-11-Zielcheckout und die Grafikabnahme wurden anschließend ebenfalls erfolgreich ausgeführt. Die Prüfergebnisse stehen in [PROGRESS.md](docs/PROGRESS.md).
+Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [abschließende Windows-Workflow](https://github.com/LiquidPat/StrataEngine/actions/runs/50540439472) hat Restore, Build, XNB-/MGFX-Format, Logiktests und CPU-Basislauf erfolgreich geprüft. Der frische Windows-11-Zielcheckout und die GPU-Abnahme wurden ebenfalls erfolgreich ausgeführt. Die Prüfergebnisse stehen in [PROGRESS.md](docs/PROGRESS.md).
 
 Für isolierte Core-/Physikprüfungen gibt es folgenden grafikunabhängigen Befehl. Die Tests laufen ohne Engine-Fenster und verwenden die originale Physikbibliothek.
 

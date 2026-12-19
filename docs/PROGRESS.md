@@ -198,3 +198,9 @@ Zusätzlicher CPU-Basislauf: `dotnet run --project src/Strata.Sandbox/Strata.San
 | Befehle und Dokumentation | Bestanden – README, DECISIONS, PROGRESS, ROADMAP, REQUIREMENTS und ARCHITECTURE auf den nachgewiesenen Stand gebracht |
 
 **v0.1 ist abgeschlossen.** Der zuvor fehlende Windows-11-GPU-Nachweis liegt vor. Der Kontrollnachweis arbeitet mit programmgesteuerten Ereignissen desselben Eingabepfads; eine physische Tastaturbetätigung wurde nicht gemessen. Die späteren Produktfunktionen und offenen Annahmen bleiben den dafür vorgesehenen Meilensteinen zugeordnet. Der nächste Meilenstein laut Roadmap ist v0.2 (Renderer und Kamera).
+
+## v0.1 — 2026-12-19, abschließender GitHub-CI-Lauf
+
+- Implementierungscommit `6f9acb3` und Abnahmedokumentation `0bce7b3` nach `origin/main` gepusht; Remote-HEAD per `git ls-remote` als `0bce7b3` bestätigt.
+- [Windows-CI 50540439472](https://github.com/LiquidPat/StrataEngine/actions/runs/50540439472) für `0bce7b3` erfolgreich abgeschlossen. Alle Job-Schritte meldeten Erfolg, darunter Toolchain, Locked-Restore, Release-/HLSL-Build, Runtime-/Content-Header-Prüfung, Tests, Benchmarkskript-Syntax, CPU-Basislauf und beide Artifact-Uploads. [Testresultate](https://github.com/LiquidPat/StrataEngine/actions/runs/50540439472/artifacts/17330956624) und [CPU-Basislauf](https://github.com/LiquidPat/StrataEngine/actions/runs/50540439472/artifacts/17330568122) vorhanden. Der CI-Lauf ergänzt die bereits auf Windows 11 erfolgreich ausgeführte Hardware-GPU-Abnahme.
+- Acht Markdown-Dateien und 26 lokale Dokumentationsverweise geprüft; keine fehlenden Ziele. Vollständigen Diff und `git diff --check` geprüft. Die nachfolgende reine Dokumentation dieses CI-Ergebnisses kann ohne erneuten Build-Workflow veröffentlicht werden.
