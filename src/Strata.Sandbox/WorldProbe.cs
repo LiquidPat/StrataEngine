@@ -87,6 +87,38 @@ internal static class WorldProbe
         int different = first.Zip(second).Count(pair => pair.First != pair.Second);
         Require(different == 0, $"Changing the local origin changed {different} pixels at the distant site.");
         Console.WriteLine($"PASS: distant local-origin rebase at ~10 km; {different}/{first.Length} pixels differ.");
+
+        // At shallow pitch, a wide orthographic view can see ground farther toward the viewer than the old eye location.
+        camera.Reset();
+        camera.SetTarget(new Vector3(16, 1.8f, 16));
+        camera.SetZoom(camera.Settings.MinimumZoom);
+        camera.SetRotationEnabled(true);
+        camera.SetTiltEnabled(true);
+        camera.SetOrbit(90, camera.Settings.MinimumPitch);
+        var nearMarker = new Vector3(80, 0.5f, 16);
+        var farMarker = new Vector3(-100, 0.5f, 16);
+        Matrix oldProjection = camera.ViewProjection;
+        Matrix fittedProjection = camera.GetViewProjectionForHeightRange(0, 0, WorldView.MinimumSceneY, WorldView.MaximumSceneY);
+        RenderBox[] markers = [new(Matrix.CreateScale(5) * Matrix.CreateTranslation(nearMarker), Color.Red),
+            new(Matrix.CreateScale(5) * Matrix.CreateTranslation(farMarker), Color.Lime)];
+        renderer.Render(markers, oldProjection);
+        Color[] clipped = renderer.ReadScene();
+        Require(clipped.All(pixel => pixel == clipped[0]), "The reference markers no longer reproduce the previous depth clipping.");
+        renderer.Render(markers, fittedProjection);
+        Color[] fitted = renderer.ReadScene();
+        Require(fitted.Any(pixel => pixel.R > 90 && pixel.G < 2 && pixel.B < 2) &&
+            fitted.Any(pixel => pixel.G > 90 && pixel.R < 2 && pixel.B < 2), "Depth fit still clips visible ground markers.");
+        Capture(visible, visibleView, start, "08-wide-shallow");
+        Require(visibleView.LoadedRegions.Count == 7 && visibleView.VisibleObjects >= 75,
+            "Shallow overview clipped authored ground or objects at the lower image edge.");
+        Color[] correctedScene = renderer.ReadScene();
+        renderer.Render(visibleView.Instances, oldProjection);
+        Color[] previousScene = renderer.ReadScene();
+        Require(correctedScene.Count(pixel => pixel != correctedScene[0]) > previousScene.Count(pixel => pixel != previousScene[0]),
+            "Expected recovered ground pixels in the authored world overview.");
+        renderer.SaveScene(Path.Combine(directory, "09-wide-shallow-before.png"));
+        renderer.Render(visibleView.Instances, visibleView.ViewProjection);
+        Console.WriteLine("PASS: reproduced legacy near/far clipping; fitted world depth preserves both markers and all seven contiguous authored regions at shallow wide zoom.");
     }
 
     private static void Require(bool condition, string message)

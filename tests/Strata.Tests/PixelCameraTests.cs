@@ -18,6 +18,38 @@ public sealed class PixelCameraTests
         Vector3 second = Vector3.Transform(point + new Vector3(32, 0, 0), camera.GetViewProjection(9952, 9984));
         Assert.InRange(Vector3.Distance(first, second), 0, 0.00002f);
     }
+
+    [Theory]
+    [InlineData(0.125f, 10f, 90f)]
+    [InlineData(0.125f, 25f, -45f)]
+    [InlineData(0.125f, 75f, 180f)]
+    [InlineData(8f, 10f, 90f)]
+    public void WorldDepthFitIncludesImageEdgesAtTheHeightLimits(float zoom, float pitch, float yaw)
+    {
+        var camera = new PixelCamera();
+        camera.SetZoom(zoom);
+        camera.SetRotationEnabled(true);
+        camera.SetTiltEnabled(true);
+        camera.SetOrbit(yaw, pitch);
+        camera.SetTarget(new Vector3(16, 1.8f, 16));
+        const float minimumY = -2, maximumY = 48;
+        Matrix projection = camera.GetViewProjectionForHeightRange(0, 0, minimumY, maximumY);
+        float pitchRadians = MathHelper.ToRadians(pitch);
+        float yawRadians = MathHelper.ToRadians(yaw);
+        float halfHeight = PixelCamera.BaseVerticalSize / zoom / 2;
+        Vector3 backward = new(MathF.Sin(yawRadians), 0, MathF.Cos(yawRadians));
+        foreach (float height in new[] { minimumY, maximumY })
+        foreach (float imageY in new[] { -0.98f, 0.98f })
+        {
+            float deltaY = height - camera.Target.Y;
+            float distance = (deltaY * MathF.Cos(pitchRadians) - imageY * halfHeight) / MathF.Sin(pitchRadians);
+            Vector3 point = camera.Target + backward * distance + Vector3.Up * deltaY;
+            Vector3 result = Vector3.Transform(point, projection);
+            Assert.InRange(Math.Abs(result.X), 0, 1f / PixelRenderer.InternalWidth + 0.00001f);
+            Assert.InRange(Math.Abs(result.Y - imageY), 0, 1f / PixelRenderer.InternalHeight + 0.00005f);
+            Assert.InRange(result.Z, 0, 1);
+        }
+    }
     [Fact]
     public void ConfigurableLimitsAreEnforcedAndInvalidInputsRejected()
     {

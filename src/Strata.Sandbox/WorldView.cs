@@ -8,6 +8,9 @@ namespace Strata.Sandbox;
 /// <summary>Camera-dependent geometry streaming and culling. It only reads simulation state.</summary>
 internal sealed class WorldView(WorldCatalog catalog)
 {
+    // Cover authored geometry (0..32) and give dynamic boxes room above and below the ground.
+    public const float MinimumSceneY = -2;
+    public const float MaximumSceneY = 48;
     private readonly RegionStream stream = new(catalog);
     private readonly HashSet<RegionId> query = new();
     private readonly List<WorldObjectState> objects = new();
@@ -27,7 +30,7 @@ internal sealed class WorldView(WorldCatalog catalog)
 
     public void Prepare(WorldSimulation world, PixelCamera camera, RegionId renderOrigin)
     {
-        Matrix matrix = camera.GetViewProjection(renderOrigin.OriginX, renderOrigin.OriginZ);
+        Matrix matrix = camera.GetViewProjectionForHeightRange(renderOrigin.OriginX, renderOrigin.OriginZ, MinimumSceneY, MaximumSceneY);
         bool cameraChanged = frustum is null || matrix != ViewProjection || origin != renderOrigin;
         if (!cameraChanged && world.Tick == preparedTick) return;
         if (cameraChanged)

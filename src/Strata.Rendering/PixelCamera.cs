@@ -111,22 +111,47 @@ public sealed class PixelCamera
     public Matrix ViewProjection => GetViewProjection(0, 0);
 
     /// <summary>Render relative to a horizontal world origin while keeping the pixel grid anchored globally.</summary>
-    public Matrix GetViewProjection(double originX, double originZ)
+    public Matrix GetViewProjection(double originX, double originZ) =>
+        BuildViewProjection(originX, originZ, Distance, FarPlane);
+
+    /// <summary>Fit depth planes to the portion of a height range that lies inside the orthographic image.</summary>
+    public Matrix GetViewProjectionForHeightRange(double originX, double originZ, float minimumY, float maximumY)
+    {
+        RequireFinite(minimumY);
+        RequireFinite(maximumY);
+        if (minimumY > maximumY) throw new ArgumentOutOfRangeException(nameof(minimumY));
+        float pitch = MathHelper.ToRadians(Pitch);
+        float sin = MathF.Sin(pitch);
+        float halfHeight = BaseVerticalSize / Zoom / 2;
+        float verticalContribution = halfHeight * MathF.Cos(pitch);
+        // World Y = target Y + view-up * cos(pitch) + view-depth * sin(pitch).
+        // At shallow pitch the visible ground can extend far behind the legacy eye position.
+        float nearestDepth = (maximumY - Target.Y + verticalContribution) / sin;
+        float farthestDepth = (minimumY - Target.Y - verticalContribution) / sin;
+        const float margin = 4;
+        float distance = Math.Max(Distance, nearestDepth + NearPlane + margin);
+        float far = Math.Max(FarPlane, distance - farthestDepth + margin);
+        return BuildViewProjection(originX, originZ, distance, far);
+    }
+
+    private Matrix BuildViewProjection(double originX, double originZ, float distance, float farPlane)
     {
         if (!double.IsFinite(originX) || !double.IsFinite(originZ)) throw new ArgumentOutOfRangeException(nameof(originX));
+        RequireFinite(distance);
+        RequireFinite(farPlane);
         var (right, up, backward) = GetAxes();
         double pixel = WorldUnitsPerPixel;
         double originRight = originX * right.X + originZ * right.Z;
         double originUp = originX * up.X + originZ * up.Z;
         float x = (float)(Math.Round((originRight + Vector3.Dot(Target, right)) / pixel) * pixel - originRight);
         float y = (float)(Math.Round((originUp + Vector3.Dot(Target, up)) / pixel) * pixel - originUp);
-        float z = Vector3.Dot(Target, backward) + Distance;
+        float z = Vector3.Dot(Target, backward) + distance;
         var view = new Matrix(right.X, up.X, backward.X, 0,
             right.Y, up.Y, backward.Y, 0, right.Z, up.Z, backward.Z, 0,
             -x, -y, -z, 1);
         float height = BaseVerticalSize / Zoom;
         return view * Matrix.CreateOrthographic(height * PixelRenderer.InternalWidth / PixelRenderer.InternalHeight,
-            height, NearPlane, FarPlane);
+            height, NearPlane, farPlane);
     }
 
     private (Vector3 Right, Vector3 Up, Vector3 Backward) GetAxes()

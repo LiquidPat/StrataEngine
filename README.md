@@ -2,7 +2,7 @@
 
 Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine mit stilisierter Pixel-Art-Darstellung**. Sie verbindet eine von Hand gestaltete, erweiterbare große Welt mit Physik, prozeduralen Fahrzeugverformungen und zerstörbaren Bäumen und Objekten. Rendering, Simulation, Editor und anwendungsspezifische Logik bleiben getrennt.
 
-**Stand: 19. Dezember 2026 — v0.3 in Abnahme.** Das neue Weltmodul verwaltet handgestaltete Regionen, Streaming, räumliche Objektverwaltung und unabhängige volle/reduzierte Simulation. Der Windows-11-Release-Build, 36 Logiktests, DX12-Welt- und Kameraprüfungen sowie CPU-Basislauf sind erfolgreich. Grafische 100-Boxen-Weltbenchmarkläufe folgen.
+**Stand: 19. Dezember 2026 — v0.3 in Abnahme.** Das neue Weltmodul verwaltet handgestaltete Regionen, Streaming, räumliche Objektverwaltung und unabhängige volle/reduzierte Simulation. Der Windows-11-Release-Build, 40 Logiktests, DX12-Welt- und Kameraprüfungen sowie CPU-Basislauf sind erfolgreich. Grafische 100-Boxen-Weltbenchmarkläufe folgen.
 
 ## Plattform und Technologie
 
@@ -93,7 +93,7 @@ dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-bu
 .\scripts\run-benchmark.ps1 -Scene world -Warmup 10 -Seconds 60 -Output benchmarks/world
 ```
 
-Der GPU-Welttest prüft normale Weltbedienung über die gepufferten Handler, gleiche Objektzustände bei sichtbarer und entfernter Kamera, getrennte Residency, Rückkehr zur vorherigen Region und identische GPU-Pixel beim Wechsel des lokalen Ursprungs am entfernten Prüfort. Er exportiert sieben Bilder der authored Testwelt. Der CPU-Basislauf verwendet denselben festen Spiel-Fokuswechsel und dieselben geskripteten Ereignisse wie der Weltbenchmark. CSV/JSON enthalten die Regions-, Aktivitäts-, Zustandsübergangs- und Streamingzahlen sowie Zeitmessungen. Die Weltbenchmark-Kamera wird unabhängig von der Simulation bewegt. Die Legacy-Boxenszene bleibt als Vergleichsbenchmark verfügbar.
+Der GPU-Welttest prüft normale Weltbedienung über die gepufferten Handler, gleiche Objektzustände bei sichtbarer und entfernter Kamera, getrennte Residency, Rückkehr zur vorherigen Region und identische GPU-Pixel beim Wechsel des lokalen Ursprungs am entfernten Prüfort. Die Weltkamera passt ihre Tiefenreichweite dem sichtbaren Höhenbereich (−2 bis 48 Welteinheiten) an, damit Straßen und Objekte beim weiten Zoom und flachen Blick am nahen und fernen Bildrand sichtbar bleiben. Die Probe reproduziert die frühere Tiefenbegrenzung und prüft die Korrektur. Sie exportiert neun Bilder einschließlich Vorher-/Nachher-Ansichten der authored Testwelt. Der CPU-Basislauf verwendet denselben festen Spiel-Fokuswechsel und dieselben geskripteten Ereignisse wie der Weltbenchmark. CSV/JSON enthalten die Regions-, Aktivitäts-, Zustandsübergangs- und Streamingzahlen sowie Zeitmessungen. Die Weltbenchmark-Kamera wird unabhängig von der Simulation bewegt. Die Legacy-Boxenszene bleibt als Vergleichsbenchmark verfügbar.
 
 ### Start und Bedienung der Boxen-Testszene
 
