@@ -1,6 +1,6 @@
 # Fortschritt
 
-Stand: 2026-12-19. **v0.3 abgenommen.** Das Weltmodul mit authored Regionen, separater Sicht-/Physik-Residency und voller/reduzierter Simulation ist implementiert. 40 Logiktests, GPU-Welt- und Kamera-/Rendererdiagnosen, zwei CPU- und vier finale grafische Basisläufe sowie Windows-CI sind nachgewiesen. Die vom Nutzer beobachtete Tiefenbegrenzung wurde reproduziert und korrigiert. Die ursprüngliche Dokumentationsbestandsaufnahme und die v0.1-/v0.2-Abnahmen bleiben als Historie erhalten.
+Stand: 2026-12-20. **v0.4 abgenommen.** Das Fahrzeugmodul mit Radlast, untergrund- und reifenabhängigen Kräften, gelösten Kontaktimpulsen und dynamischer Karosserie-/Collider-Verformung ist implementiert. 49 Tests, DX12-Fahrzeug-/Renderer-/Weltprüfungen, drei CPU- und fünf grafische Messläufe sowie Windows-CI sind erfolgreich. Die vorherigen Meilensteine bleiben als Historie erhalten.
 
 ## Bestandsaufnahme
 
@@ -342,3 +342,44 @@ Die unabhängige Prüfung aller vier finalen CSV-/JSON-Paare und `environment.js
 - `Strata.Vehicles`, `RigidBodySpace`, Fahrzeug-Teststrecke und `RenderMesh` implementiert. Die vier Reifen fragen den tatsächlich berührten Untergrund per Bepu-RayCast ab. Die vom Nutzer bestätigte Untergrundabhängigkeit ist in V-01, ROADMAP, Konzept und D-025 beschrieben. Lokale plastische Verformung wird aus gelösten Kontaktimpulsen berechnet, die Kollisionsform wird aktualisiert. Der unabhängige 60-Hz-Festzeittakt bleibt erhalten.
 - Release-Build lokal auf Windows 11 erfolgreich (0 Warnungen / 0 Fehler), **49 Tests bestanden**, darunter neun Fahrzeugtests. Der eigene DX12-Pfad bestätigte gepufferte Fahr-/Brems-/Kameraeingaben, einen tatsächlichen Frontstoß (7.255,9 Ns, 0,320 m Delle, 1.891 veränderte GPU-Pixel bei identischer Kamera) und einen Seitenstoß (4.764,9 Ns, 0,331 m, abweichende Geometrie). Fünf PNGs überprüft. Befehle und Steuerung in README.md.
 - Kontrollierter CPU-Fahrversuch: 12 m/s Anfangsgeschwindigkeit, Bremsweg bis unter 0,35 m/s auf Asphalt 7,91 m, Schotter 13,24 m, Eis 40,64 m. Radlasten und lokale Kollisionsimpulse in `benchmarks/acceptance-v04/vehicle-check/`. 20-Fahrzeug-CPU-Vorlauf mit 3.000 Mess-Ticks erfolgreich, 240.000 Reifenabfragen/-kontakte, 1.660 wirksame Impulsschäden, 960 Collider-Aktualisierungen. Kontinuierlich 20 Fahrzeugkörper; 122 Shapes am Ende. Die abschließenden Wiederholungs- und grafischen Budgetmessungen stehen aus.
+
+### Abschlussmessungen v0.4 (2026-12-19/20)
+
+Implementierungscommit `9fc10c2a2fd1886cb9868bce3b8404e8cf5741bf`, sauberer Arbeitsbaum in jedem `environment.json`. Windows 11 Pro x64 Build 26200, Ryzen 9 5950X (16 Kerne / 32 Threads), AMD Radeon RX 9070 XT (32.0.31021.5001), 34.279.645.184 Bytes RAM, Energieprofil Ausbalanciert. .NET SDK 10.0.405 / Runtime 10.0.16, MonoGame Native / DX12 Runtime / MGCB 3.8.6.1, Bepu 2.4.0. 960 × 540 Ausgabe, 480 × 270 intern, Immediate Present, Fenster, ohne Debugger. Je 10 s Aufwärmen + 60 s Messdauer, definierte Kamera und Festzeitsequenz; Resetkosten enthalten.
+
+| Lauf | Frames | FPS | p50 / p95 / p99 (ms) | Max. Frame (ms) | Rollendes 1-s-Minimum (FPS) | Inaktive Fensterframes |
+| --- | ---: | ---: | --- | ---: | ---: | ---: |
+| Fahrzeuge 1 | 336.724 | 5.612 | 0,147 / 0,329 / 0,898 | 13,004 | 4.409 | 43.263 |
+| Fahrzeuge 2 | 320.249 | 5.337 | 0,157 / 0,345 / 0,892 | 15,952 | 4.331 | 0 |
+| Fahrzeuge 3 | 333.032 | 5.551 | 0,152 / 0,302 / 0,866 | 13,491 | 4.890 | 0 |
+| Boxen fest | 399.022 | 6.650 | 0,128 / 0,228 / 0,615 | 13,194 | 3.814 | 249.713 |
+| Fahrzeuge 4 | 350.673 | 5.844 | 0,149 / 0,295 / 0,624 | 12,837 | 4.615 | 0 |
+
+Die erste Fahrzeugmessung wurde wegen zeitweilig inaktivem Fenster durch die vierte vollständig aktive Messung ergänzt. Die Boxenmessung dient als technische Regression und enthält ebenfalls eine inaktive Phase; daher nur eingeschränkt mit den früheren Vordergrundmessungen vergleichbar. Alle Frames bleiben in den Berichten erhalten. Kein Frame über 33,33 ms, keine überlasteten Updates, in allen fünf Läufen 3.599 Simulationsschritte und maximaler Rückstand unter einem Tick (16,666633 ms). Das rollende Sekundenminimum wurde aus abgeschlossenen Frameintervallen berechnet. GPU-Zeit wurde nicht separat gemessen. Keine gemischte 100-Objekte-Gesamtlast.
+
+In jedem der vier Fahrzeugläufe 20 wache Fahrzeugkörper, 25 statische Körper, 122 Shapes, 7–20 sichtbare Fahrzeuge, 287.920 Reifenkontaktabfragen und Treffer, 1.992 wirksame Impulsschäden, 1.152 Shape-Aktualisierungen und 1.152 GPU-Mesh-Uploads, 11 Resets. Maximum des gelösten Normalimpulses 9.985,928 Ns; maximaler Vertexversatz 0,42000008 m (Rundungsabweichung am Grenzwert 0,42 m). Der Mittelwert der CPU-Simulationszeit pro Update liegt bei 0,001292–0,001713 ms (inklusive Updates ohne Simulationstick), Draw bei 0,065489–0,075886 ms. Peak Working Set 529–546 MB, Allokationen einschließlich Recorder 405–409 MB. Die CPU-Messung mit 300 Aufwärmticks und 3.000 Mess-Ticks erfasst einen vollständigen 20-Fahrzeug-Tick inklusive Reifenabfragen, Collider-Updates und Resets: 0,358249 ms Mittel, p50 0,2949 ms, p95 0,7946 ms, p99 0,9847 ms, max. 4,5072 ms. 240.000 Kontakte, 1.660 wirksame Impulsschäden, 960 Collider-Aktualisierungen, stabile 122 Shapes und neun Resets.
+
+| Fahrzeug-Messung | Asphalt | Schotter | Eis |
+| --- | ---: | ---: | ---: |
+| Reibkoeffizient (Arbeitswert) | 1,00 | 0,55 | 0,18 |
+| Bremsweg ab 12 m/s (m) | 7,91 | 13,24 | 40,64 |
+| Zeit bis unter 0,35 m/s (s) | 1,30 | 2,17 | 6,60 |
+| Lenktest (Yaw nach 90 Ticks, Grad) | 72,60 | 42,18 | 16,41 |
+
+600 kg Ladung vorne bzw. hinten verschoben den Schwerpunkt entlang Z auf +0,426 m bzw. −0,491 m, die vordere/hintere statische Achslast auf 11.115 / 5.562 N bzw. 5.142 / 11.535 N. Das 1.100-kg-Fahrzeug erreichte nach einer Sekunde 6,328 m/s und das 1.700-kg-Fahrzeug mit Vorderlast 4,539 m/s. Hohe Ladung erhöhte den Schwerpunkt von 0,076 auf 0,270 m. Die Tests decken zusätzlich Reifenkoeffizienten auf gleichem Material, unterschiedliche Oberflächen links/rechts, Kraftbegrenzung und fehlende Haftung ohne Bodenkontakt ab. Die Shape-Ersatzprüfung bestätigt unveränderte Pose, Geschwindigkeit, Masse und Shape-Zahl. Drei Aufprallversuche ergeben Front 5 m/s: 2.067,932 Ns, 0,259 m Delle; Front 16 m/s: 7.255,856 Ns, 0,320 m; Seite 16 m/s: 4.764,922 Ns, 0,331 m, lokalisierte Versätze mit unverformter gegenüberliegender Seite. Alle Geometrievertices innerhalb ihrer aktualisierten Kollisionsproxy-Bounds.
+
+### Abschlussprüfungen
+
+- Frischer Clean/Tool-/Locked-Restore und Release-Build, 0 Warnungen / 0 Fehler, Shaderheader `XNBG`, MGFX 11 Profil 2. **49/49 Tests** bestanden, 0 übersprungen; TRX `tests/Strata.Tests/TestResults/windows-v04.trx`.
+- `--verify-renderer`, `--verify-camera`, `--verify-controls`, `--verify-world`, `--verify-vehicles` alle Exitcode 0 auf tatsächlichem AMD-DX12-Gerät. Fünf Fahrzeug-PNGs bytegenau reproduziert. Front-/Seitenschäden sichtbar und unabhängig vom Kamerawinkel berechnet; das identische Prüfkamerabild mit Frontschaden unterscheidet sich um 1.891 der 129.600 Pixel. Eingabeprüfung über die gepufferten Sandbox-Handler.
+- CPU-Regressionen `--physics-baseline` (100 Boxen, Mittel 0,1619996 ms je Tick, p99 0,5489 ms, Max. 1,586 ms) und `--world-baseline` (Mittel 0,085181 ms, p99 0,2316 ms, Max. 4,4492 ms, 315 Körperübergänge und zwei Regionsübertritte) erfolgreich. `--vehicle-check` und `--vehicle-baseline` erfolgreich.
+- Unabhängiger Python-Rohdatenabgleich: 1.739.700 Frame-Stichproben, 12.000 übereinstimmende CPU-/GPU-Ticks aus allen vier Fahrzeugläufen (Körper-, Reifen-, Kraft-, Impuls-, Shape- und Schadenszähler), 5.672 einzelne Radmessungen und 44 gelöste Kontaktpunkte. Zeitwerte, einschließlich Perzentile und Tickrückstand, reproduziert. Berichte, SHA-256 und Prüfskript in `benchmarks/acceptance-v04/final/`, grafische Rohdaten in `benchmarks/win11-v04/`.
+- [Windows-CI 50550508212](https://github.com/LiquidPat/StrataEngine/actions/runs/50550508212): success am Implementierungscommit; Build/Shaderheader, Tests, Skriptsyntax, CPU-Physik, Welt, kontrollierte Fahrzeuge und 20-Fahrzeug-Baseline sowie alle vier Artifact-Uploads erfolgreich. [Fahrzeugmessungen](https://github.com/LiquidPat/StrataEngine/actions/runs/50550508212/artifacts/17333929700), [Tests](https://github.com/LiquidPat/StrataEngine/actions/runs/50550508212/artifacts/17334388590).
+
+| Abnahme | Ergebnis |
+| --- | --- |
+| V-01 | Bestanden — tatsächliche Masse, Schwerpunkt, Radlast, Reifen-/Materialhaftung, Bremsung, Lenkung und Mischuntergrund |
+| V-02 | Bestanden — gelöste Kontaktimpulse, lokale sichtbare plastische Biegung, aktualisierte Kollisionsformen und unveränderte Körperparameter |
+| S-01 / P-04 / B-04 | Bestanden — unabhängige Festzeit, Windows-DX12, reproduzierbare Budgetmessungen, Rohdatenabgleich und CI |
+
+**v0.4 abgeschlossen.** Das RayCast-Reifenmodell und die plastische, begrenzte Mesh-Verformung mit segmentweisen Kollisionsboxen sind der nachgewiesene Prototyp. Die Fahrzeuge werden in der eigenen Teststrecke simuliert. Persistenz, gemeinsame gestreamte Weltintegration, weitere Materialbedingungen sowie die vollständige gemischte 100-Objekte-Leistungsabnahme bleiben spätere Arbeit.

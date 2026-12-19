@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 2026-12-19. Der Dokumentationsstart sowie v0.1 bis v0.3 einschließlich Windows-11-/GPU-Abnahme sind abgeschlossen. Diese Phasen beruhen auf den zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar.
+Stand: 2026-12-20. Der Dokumentationsstart sowie v0.1 bis v0.4 einschließlich Windows-11-/GPU-Abnahme sind abgeschlossen. Diese Phasen beruhen auf den zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar.
 
 ## v0.1 — Technische Grundlage und verifizierte Testszene
 
@@ -68,7 +68,7 @@ Die Reihenfolge ist ein Planungsvorschlag. Jeder Schritt aktualisiert Benchmark 
 
 | Version | Schwerpunkt | Abnahmerichtung |
 | --- | --- | --- |
-| v0.4 | Fahrzeuge | Masse/Schwerpunkt, vom tatsächlichen Untergrund abhängiger Reifengrip und prozedurale Biegung; Kontakt-/Impulstests und Budgetmessungen (V-01/V-02) |
+| v0.4 | Fahrzeuge — abgenommen | Masse/Schwerpunkt, vom tatsächlichen Untergrund abhängiger Reifengrip und prozedurale Biegung; Kontakt-/Impulstests und Budgetmessungen (V-01/V-02), siehe PROGRESS.md |
 | v0.5 | Zerstörbare Objekte und Hitze | Bäume, Gegenstände, Feuer und Trümmerbudgets; keine Terrain-/Gebäudezerstörung (D-01 bis D-04); A-003 vor dauerhafter Schadenserhaltung entscheiden |
 | v0.6 | Umwelt | Dynamisches Wetter, Jahreszeiten, Tag/Nacht; mit Offscreen-Zustand und Material-/Fahrzeugregeln verbinden (E-01/E-02) |
 | v0.7 | Eigener Editor | Weltgestaltung, Objekt-/Materialparameter, Speichern/Laden, Vorschau in derselben Runtime (T-01) |

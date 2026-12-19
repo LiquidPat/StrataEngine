@@ -1,6 +1,6 @@
 # Anforderungen und Abnahme
 
-Stand: 2026-12-19. v0.1 bis v0.3 wurden unter Windows 11 abgenommen. Aktueller Prüfstand in [PROGRESS.md](PROGRESS.md). Die IDs dienen später zur Zuordnung von Tests, Benchmarks und Fortschritt. „Fest“ bezeichnet eine Nutzeranforderung; technische Erfüllung wird durch die jeweiligen Prüfungen belegt. Annahmen stehen in [DECISIONS.md](DECISIONS.md).
+Stand: 2026-12-20. v0.1 bis v0.4 wurden unter Windows 11 abgenommen. Aktueller Prüfstand in [PROGRESS.md](PROGRESS.md). Die IDs dienen später zur Zuordnung von Tests, Benchmarks und Fortschritt. „Fest“ bezeichnet eine Nutzeranforderung; technische Erfüllung wird durch die jeweiligen Prüfungen belegt. Annahmen stehen in [DECISIONS.md](DECISIONS.md).
 
 ## Produkt und Plattform
 
@@ -33,8 +33,8 @@ Die konkreten Kamera-Arbeitsparameter für v0.2 stehen in D-017. Weitere Umweltp
 
 | ID | Status | Anforderung | Nachweis bei Umsetzung |
 | --- | --- | --- | --- |
-| V-01 | Fest | Fahrzeuge reagieren auf Gewicht, Schwerpunkt und Reifengrip. Die Haftung jedes Reifens hängt auch vom tatsächlich kontaktierten Untergrund ab. | Kontrollierte Brems-/Kurventests mit veränderter Masse, Last, Reifenkoeffizient und Untergrundmaterial (Asphalt, Schotter, Eis); Radlasten, Reifenkräfte, Kontaktmaterial und Ergebnisse protokollieren |
-| V-02 | Fest | Prozedurale Fahrzeugbiegung | Gelöste Kollisionsimpulse an unterschiedlichen Kontaktpunkten erzeugen berechnete Formänderungen an Geometrie und Kollisionsformen. Formänderung, Zustandserhalt und DX12-Darstellung prüfen. |
+| V-01 | Fest, für v0.4 abgenommen | Fahrzeuge reagieren auf Gewicht, Schwerpunkt und Reifengrip. Die Haftung jedes Reifens hängt auch vom tatsächlich kontaktierten Untergrund ab. | Kontrollierte Brems-/Kurventests mit veränderter Masse, Last, Reifenkoeffizient und Untergrundmaterial (Asphalt, Schotter, Eis); Radlasten, Reifenkräfte, Kontaktmaterial und Ergebnisse protokollieren |
+| V-02 | Fest, für v0.4 abgenommen | Prozedurale Fahrzeugbiegung | Gelöste Kollisionsimpulse an unterschiedlichen Kontaktpunkten erzeugen berechnete Formänderungen an Geometrie und Kollisionsformen. Formänderung, Zustandserhalt und DX12-Darstellung prüfen. |
 | D-01 | Fest | Bäume und geeignete Objekte zerstörbar | Reproduzierbare Bruch-/Umfall-/Schadensszenen; Geometrie, Kollision und Zustand bleiben konsistent |
 | D-02 | Fest | Keine Terrain- oder Gebäudezerstörung | Dieselben Belastungstests verändern weder Terrainform noch Gebäudestruktur |
 | D-03 | Fest | Hitze und Feuer | Kontrollierte Erwärmung, Entzündung und Ausbreitung mit Materialparametern; Fortsetzung außerhalb des Bildes |

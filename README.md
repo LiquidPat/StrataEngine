@@ -2,7 +2,7 @@
 
 Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine mit stilisierter Pixel-Art-Darstellung**. Sie verbindet eine von Hand gestaltete, erweiterbare große Welt mit Physik, prozeduralen Fahrzeugverformungen und zerstörbaren Bäumen und Objekten. Rendering, Simulation, Editor und anwendungsspezifische Logik bleiben getrennt.
 
-**Stand: 19. Dezember 2026 — v0.3 abgenommen.** Das neue Weltmodul verwaltet handgestaltete Regionen, Streaming, räumliche Objektverwaltung und unabhängige volle/reduzierte Simulation. Der Windows-11-Release-Build, 40 Logiktests, DX12-Welt- und Kameraprüfungen, CPU-Basisläufe und drei grafische 100-Boxen-Weltläufe sind nachgewiesen. Die Weltkamera passt ihre Tiefenreichweite für nahe und entfernte dargestellte Geometrie an.
+**Stand: 20. Dezember 2026 — v0.4 abgenommen.** Die Engine unterstützt authored Weltregionen, unabhängige volle/reduzierte Simulation, eine DX12-Pixelkamera sowie Fahrzeuge mit masse- und materialabhängigen Reifenkräften und prozeduraler Karosserieverformung. 49 Logiktests, Windows-11-Release, DX12-Prüfungen, CPU-Messungen und vier grafische 20-Fahrzeug-Läufe sind nachgewiesen, davon drei durchgehend im Vordergrund. Details in [PROGRESS.md](docs/PROGRESS.md).
 
 ## Plattform und Technologie
 
@@ -13,7 +13,7 @@ Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine
 | Linux | Optional später, außerhalb des aktuellen Umfangs |
 | Sprache / Laufzeit | C# / .NET 10 LTS; SDK 10.0.405 |
 | Grafikframework | MonoGame Native 3.8.6.1 |
-| Grafik-Backend | DirectX 12 (WindowsDX12), für v0.3 auf Windows 11 mit Hardware-GPU verifiziert |
+| Grafik-Backend | DirectX 12 (WindowsDX12), für v0.4 auf Windows 11 mit Hardware-GPU verifiziert |
 | Shader | HLSL |
 | Physik | BepuPhysics 2.4.0 |
 | Eigene Systeme | Renderer, prozedurale Zerstörung, Engine-Editor |
@@ -58,7 +58,7 @@ dotnet build StrataEngine.slnx -c Release --no-restore
 dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-restore
 ```
 
-Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow für v0.3](https://github.com/LiquidPat/StrataEngine/actions/runs/50547088499) hat Restore, Build, XNB-/MGFX-Format, Logiktests und beide CPU-Basisläufe erfolgreich geprüft. Die Prüfergebnisse stehen in [PROGRESS.md](docs/PROGRESS.md).
+Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow für v0.4](https://github.com/LiquidPat/StrataEngine/actions/runs/50550508212) hat Restore, Build, XNB-/MGFX-Format, 49 Logiktests, drei CPU-Basisläufe und kontrollierte Fahrzeugmessungen erfolgreich geprüft. Die Prüfergebnisse stehen in [PROGRESS.md](docs/PROGRESS.md).
 
 Für isolierte Core-, Physik-, Welt- und Kameraprüfungen gibt es folgenden grafikunabhängigen Befehl. Die Tests laufen unter Windows ohne Engine-Fenster und verwenden die originale Physikbibliothek und MonoGame-Mathematik.
 
@@ -92,6 +92,8 @@ dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-bu
 ```
 
 Die kontrollierten Fahrzeugprüfungen protokollieren Radkräfte, Radlasten und Kollisionsimpulse in CSV/JSON; die DX12-Probe exportiert Vorher-/Nachher-Bilder mit identischer Prüfkamera und prüft tatsächliche veränderte GPU-Pixel. Der 20-Fahrzeug-Basislauf wiederholt Fahr-, Brems-, Lenk- und Kollisionsereignisse alle 300 Ticks. Festzeit, Reifenabfragen, Körper-/Shape-Zahlen, Verformungen und Mesh-Uploads werden mitgemessen. Die Fahrzeuge laufen in einer eigenen Testphysikszene. Die Reifen sind federnde RayCast-Kontakte, die Karosserie verwendet unterteilte plastisch verformte Geometrie und umhüllende Boxsegmente.
+
+Die drei vollständig aktiven DX12-Fahrzeugmessungen ergaben auf Ryzen 9 5950X / Radeon RX 9070 XT 5.337–5.844 FPS, p95 0,295–0,345 ms bei 960 × 540 Ausgabe, 480 × 270 intern, je 10 s Aufwärmen und 60 s Messung. Je 20 aktiv simulierte Fahrzeuge, 287.920 Reifenabfragen und Kontakte, 1.992 Impulsschäden und 1.152 Shape-Aktualisierungen. Separat gemessene CPU-Ticks mit derselben Last im Mittel 0,358 ms (p99 0,985 ms). Alle Läufe einschließlich zeitweilig inaktiver Fenster sind dokumentiert. Die gemischte 100-Objekte-Gesamtlast folgt später.
 
 ### Welt-Sandbox (v0.3)
 
