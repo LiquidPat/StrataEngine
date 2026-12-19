@@ -1,6 +1,6 @@
 # Fortschritt
 
-Stand: 2026-12-19. **Initiale Dokumentation angelegt; Engine-Implementierung noch nicht begonnen.** Keine Windows-, Grafik- oder Performance-Abnahme erfolgt.
+Stand: 2026-12-19. **v0.1 in Umsetzung.** Core/Physik, Renderer und Sandbox vorbereitet; Windows-11-Grafik- und Benchmarkabnahme offen. Die ursprüngliche Dokumentationsbestandsaufnahme bleibt unten als Historie erhalten.
 
 ## Bestandsaufnahme
 
@@ -37,7 +37,7 @@ Stand: 2026-12-19. **Initiale Dokumentation angelegt; Engine-Implementierung noc
 | Lokale Links und Dateihygiene | 18 lokale Verweise erfolgreich geprüft; keine fehlenden Ziele, Konfliktmarker oder unerwarteten Projektdateien |
 | Git-Diff | Acht neue Dokumentationsdateien; `git diff --cached --check` ohne Befund (Exit 0); Inhalte vor Commit geprüft |
 
-## Nicht ausgeführte Prüfungen
+## Beim Dokumentationsstart nicht ausgeführte Prüfungen
 
 - Kein Engine-Build oder automatisierter Engine-Test: noch kein Quellcode, keine Projektdateien und kein lokal verfügbares .NET SDK.
 - Kein Windows-11-/DX12-/HLSL-Lauf: aktuelle Arbeitsumgebung ist ein Mac, keine Windows-GPU-Testumgebung in diesem Auftrag verwendet.
@@ -46,16 +46,37 @@ Stand: 2026-12-19. **Initiale Dokumentation angelegt; Engine-Implementierung noc
 
 Diese Punkte sind **offen**, nicht bestanden. Sie verhindern die Dokumentation nicht; v0.1 darf ohne seine Windows-Nachweise nicht als abgeschlossen gelten.
 
-## Nächster Schritt
+## Nächster Schritt beim Dokumentationsstart
 
 Nach der Dokumentationsprüfung und Veröffentlichung mit **v0.1 gemäß ROADMAP.md** beginnen: vorhandenen Stand prüfen, Toolchain konkretisieren und pinnen, dann das kleinste WindowsDX12-/HLSL-/Bepu-Gerüst mit Basisdiagnose bauen. Fehlende Windows-Prüfungen separat offen halten. Keine vorgezogene Fahrzeug-, Feuer-, Editor-, Modding- oder Plattformarbeit.
 
 Die Annahmen 10 × 10 km, 20/10/70-Verteilung und persistente Originalobjektschäden bleiben unbestätigt. Sie sind vor den jeweils abhängigen späteren Arbeiten zu klären, kein Grund zum Stillstand der unabhängigen Grundlage.
 
-## Versionsverwaltung
+## Versionsverwaltung beim Dokumentationsstart
 
 Diese Fassung entsteht vor dem ersten Dokumentationscommit. Commit und Push werden im Abschlussbericht durch tatsächliche Git-/Remote-Ergebnisse bestätigt; ein noch nicht ausgeführter Push wird hier nicht vorweggenommen.
 
 ## Pflegeformat für folgende Schritte
 
 Neue Einträge nennen Datum, Meilenstein/Anforderungs-IDs, Änderung, genaue Prüfungen samt Ergebnis, nicht ausgeführte Prüfungen mit Grund, verbleibende Entscheidungen und den nächsten begrenzten Schritt. Gemessene Werte nur mit Bedingungen und reproduzierbaren Belegen eintragen. Commit-IDs können im nächsten Fortschrittseintrag ergänzt werden; keine selbstreferenzielle Commit-ID erfinden.
+
+## v0.1 — 2026-12-19, Toolchain und Bestandsprüfung (P-02/P-03/P-04)
+
+- Frischer Klon des Dokumentationsstands `d2ae8fd` auf `main`; Arbeitsbaum sauber, `origin` zeigt auf LiquidPat/StrataEngine. GitHub-Recht `ADMIN`, Actions aktiviert, keine selbst gehosteten Runner registriert.
+- Alle acht Projektdokumente gelesen. macOS 27.2 (arm64), Git 2.50.1, GitHub CLI vorhanden; zunächst kein ausführbares `dotnet`. Offizielles SDK 10.0.405 (Runtime 10.0.16) temporär für isolierte Logiktests installiert und per `dotnet --info` bestätigt.
+- Offizielle Paketindizes, tatsächliche NUPKG-Metadaten und MonoGame-Quellstand `v3.8.6.1` geprüft. Stabiler Bepu-Stand 2.4.0; MonoGame Native/DX12/MGCB 3.8.6.1 mit DXC 1.9.2607.1 im Content-Tool. WindowsDX12 ist eigenes Content-Ziel; `GetNativeHandles()` liefert den tatsächlichen Backend-Wert. Details in DECISIONS.md.
+- SDK/Projekt-/Abhängigkeitskonfiguration angelegt. Windows-11- und GPU-Prüfung weiterhin offen. Nächster Schritt: Zeitsteuerung und Physikadapter mit Tests, danach Renderer und Windows-CI.
+
+## v0.1 — 2026-12-19, Zeitsteuerung und Physik (S-01/P-03)
+
+- Core enthält feste, konfigurierbare Zeitschritte (60 Hz, maximal 8 pro Update, verbleibende Zeit und Überlastzähler), Einzelschritt und unveränderliche Box-Snapshots. Physik nutzt Bepu mit Schwerkraft, Reibkontakt, gemeinsam genutzten Shapes und einer statischen Bodenbox. Körper werden über eigene IDs verwaltet; Entfernen, Zurücksetzen und Dispose geprüft.
+- `dotnet restore tests/Strata.Tests/Strata.Tests.csproj` und `dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-restore`: auf dem Arbeits-Mac mit dem temporären SDK erfolgreich, **7 Tests bestanden**, 0 fehlgeschlagen/übersprungen. Geprüft: unregelmäßige Ticks, Rückstand, Einzelschritt, Eingabegrenzen, Fall/Boden/Box-Kollision, gleichwertiger Zustand bei zwei Frameplänen, drei Zyklen mit je 100 Boxen und Lebenszyklus.
+- Dies ist eine isolierte Logikprüfung. Windows-Produktbuild und Grafik-/Benchmarklauf folgen; Renderer und Sandbox sind der nächste Schritt.
+
+## v0.1 — 2026-12-19, Sandbox, HLSL und Basisbenchmark (R-01/S-01/B-04)
+
+- WindowsDX12-Sandbox und eigener 3D-Renderer mit SM6-HLSL, Tiefenpuffer, 480 × 270 Render-Target, PointClamp und Grundzoom. Der native Backend-Check setzt gültige DX12-Adapter-/Geräte-/Queue-Handles voraus. Automatisierter Readback-Prüfpfad für Überdeckung, HLSL-Farben, Skalierung und Größenwechsel vorbereitet.
+- Reproduzierbare Box-Szene, Diagnose mit Pause/Einzelschritt und 1–100 dynamischen Körpern. Benchmark-Skript erfasst Umgebung, Rohdaten und Statistiken in Release; feste Anordnung und periodischer Reset, gemessene CPU-seitige Zeiten und Aktivitätszahlen. Ein eigener Test prüft Framezeitstatistiken sowie ein 100-Körper-Szenario über 300 Physikschritte.
+- `dotnet restore StrataEngine.slnx --locked-mode` erfolgreich (Paketauflösung aller fünf Projekte einschließlich WindowsDX12). `dotnet tool restore` und `dotnet mgcb /help` erfolgreich mit SDK 10.0.405; MGCB meldet Version 3.8.6.1. Dies ist noch kein HLSL-Build. Isolierter Release-Testlauf nach Ergänzungen: **10 Tests bestanden**, 0 fehlgeschlagen, 0 übersprungen (macOS-ARM64-Arbeitsrechner, keine Produktabnahme).
+- Windows-Workflow und reproduzierbare Befehle in README angelegt. Nächster Schritt: vollständigen Diff prüfen, auf `main` committen/pushen und Windows-CI-Ergebnis auswerten. Windows-11-GPU-Funktionstest, visuelle Physik-/Zoomprüfung und grafischer Benchmark bleiben ohne Zielrechner offen.
+- Für den Windows-Runner ohne GPU wurde zusätzlich ein CPU-Basislauf der identischen Testszene (100 Boxen, 300 Aufwärmticks, 3.000 gemessene Ticks) vorbereitet, der Rohdaten der Physik und Wach-/Schlafzahlen liefert. Dessen tatsächlicher Lauf folgt mit CI.

@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "MonoGame.Content.Builder.Task": {
+        "type": "Direct",
+        "requested": "[3.8.6.1, 3.8.6.1]",
+        "resolved": "3.8.6.1",
+        "contentHash": "wws1EDor7JEOfQ+YgpOznZyZsl3KD6hdbUG+OfIha6tWiKLwNkz4qPS5+stI5GMfwzuv0QiE32XemLOs7fBoNw=="
+      },
+      "MonoGame.Framework.Native": {
+        "type": "Direct",
+        "requested": "[3.8.6.1, 3.8.6.1]",
+        "resolved": "3.8.6.1",
+        "contentHash": "fHR1QObbJO7HxR2drafxYPSlWf8SK3IdIRWm8IBl0+w6iKOMleqQ4a0F5KhfOAFNEMoHhuW2qFmh2a1t80Jy7A=="
+      },
+      "MonoGame.Runtime.Windows.DX12": {
+        "type": "Direct",
+        "requested": "[3.8.6.1, 3.8.6.1]",
+        "resolved": "3.8.6.1",
+        "contentHash": "tPpIkkbMRzLcUsfKmklGvp+TRwpiDqisowHxBv7gUGmsxPNraGcg0JllcKeYHYIaQOMTUVbQ7RArTCF2Mb8vYg=="
+      },
+      "BepuUtilities": {
+        "type": "Transitive",
+        "resolved": "2.4.0",
+        "contentHash": "KNMxkzKLHAvV7jRtErxs3rPv71fHToqo/WN96HlT6iomWuwL97tohEbt0B1WA8A6sO5t6PP+qF08d4T9A8k2uA=="
+      },
+      "strata.core": {
+        "type": "Project"
+      },
+      "strata.physics": {
+        "type": "Project",
+        "dependencies": {
+          "BepuPhysics": "[2.4.0, 2.4.0]",
+          "Strata.Core": "[0.1.0, )"
+        }
+      },
+      "strata.rendering": {
+        "type": "Project",
+        "dependencies": {
+          "MonoGame.Framework.Native": "[3.8.6.1, 3.8.6.1]",
+          "Strata.Core": "[0.1.0, )"
+        }
+      },
+      "BepuPhysics": {
+        "type": "CentralTransitive",
+        "requested": "[2.4.0, 2.4.0]",
+        "resolved": "2.4.0",
+        "contentHash": "Ck/BJgSQrBqYrj0T9jGljDdHNILBP5kTPTylc7N/hCzR1XJJc7p6ORzwtjTfjgoYkkdajvLHxEQv6BRC8kaysQ==",
+        "dependencies": {
+          "BepuUtilities": "2.4.0"
+        }
+      }
+    },
+    "net10.0-windows7.0/win-x64": {
+      "MonoGame.Runtime.Windows.DX12": {
+        "type": "Direct",
+        "requested": "[3.8.6.1, 3.8.6.1]",
+        "resolved": "3.8.6.1",
+        "contentHash": "tPpIkkbMRzLcUsfKmklGvp+TRwpiDqisowHxBv7gUGmsxPNraGcg0JllcKeYHYIaQOMTUVbQ7RArTCF2Mb8vYg=="
+      }
+    }
+  }
+}

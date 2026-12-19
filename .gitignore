@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/ShaderSymbols/
+.vs/
+*.user
+*.suo
+TestResults/
+/benchmarks/
+.DS_Store
+.mgstats

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <SelfContained>false</SelfContained>
+    <MonoGamePlatform>WindowsDX12</MonoGamePlatform>
+    <AutoRestoreMGCBTool>false</AutoRestoreMGCBTool>
+    <EnableMGCBItems>false</EnableMGCBItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Strata.Core/Strata.Core.csproj" />
+    <ProjectReference Include="../Strata.Physics/Strata.Physics.csproj" />
+    <ProjectReference Include="../Strata.Rendering/Strata.Rendering.csproj" />
+    <PackageReference Include="MonoGame.Framework.Native" />
+    <PackageReference Include="MonoGame.Runtime.Windows.DX12" />
+    <PackageReference Include="MonoGame.Content.Builder.Task" PrivateAssets="all" />
+    <MonoGameContentReference Include="Content/Content.mgcb" />
+  </ItemGroup>
+  <Target Name="RequireWindows" BeforeTargets="PrepareForBuild" Condition="'$(OS)' != 'Windows_NT'">
+    <Error Text="The Strata Sandbox and DX12 content must be built on Windows." />
+  </Target>
+</Project>

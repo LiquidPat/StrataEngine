@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 2026-12-19. Der Dokumentationsstart ist abgeschlossen; Implementierung hat noch nicht begonnen. Diese Phasen sind ein initialer Umsetzungsvorschlag auf Grundlage der zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar. Keine Kalendertermine oder bereits erbrachten Funktionen werden behauptet.
+Stand: 2026-12-19. Der Dokumentationsstart ist abgeschlossen; v0.1 ist in Umsetzung, Windows-11-/GPU-Abnahme offen. Diese Phasen sind ein initialer Umsetzungsvorschlag auf Grundlage der zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar. Keine Kalendertermine oder bereits erbrachten Funktionen werden behauptet.
 
 ## v0.1 — Technische Grundlage und verifizierte Testszene
 

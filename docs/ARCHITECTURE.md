@@ -1,6 +1,15 @@
 # Technische Architektur
 
-Stand: 2026-12-19. **Entwurf**, noch nicht implementiert. Die Modulnamen beschreiben Verantwortlichkeiten; es sollen nur die im aktuellen Meilenstein benötigten Projekte entstehen. ECS-Bibliothek, Job-System, Editor-Toolkit und Mod-Sprache sind nicht ausgewählt.
+Stand: 2026-12-19. Grundgerüst v0.1 in Umsetzung; nachfolgende Architektur als Entwurf. Die Modulnamen beschreiben Verantwortlichkeiten; es sollen nur die im aktuellen Meilenstein benötigten Projekte entstehen. ECS-Bibliothek, Job-System, Editor-Toolkit und Mod-Sprache sind nicht ausgewählt.
+
+## Implementierte Modulgrenzen in v0.1
+
+- `Strata.Core` enthält die Festzeitsteuerung, unveränderliche Pose-Snapshots und Framezeitstatistik. Es benötigt keine Engine-Bibliothek.
+- `Strata.Physics` referenziert Core und besitzt Bepu-Simulation, Shapes, Körper und Speicherpool; öffentliche Zustandsdaten verwenden `System.Numerics`.
+- `Strata.Rendering` referenziert Core und MonoGame Native. Es zeichnet Snapshots in ein festes 3D-Render-Target und skaliert die Pixel-Ausgabe. Der Renderer prüft native DX12-Handles.
+- `Strata.Sandbox` ist der WindowsDX12-Host. Er besitzt Testszene, Eingabe, HLSL-Content-Build, Runtime-Paket, Festzeit-Aufruf und Benchmark. `Strata.Tests` prüft Core und Physik isoliert. Spätere Module entstehen in ihren Meilensteinen.
+
+Der aktuelle Host verwendet die reale verstrichene Zeit der monotonen `Stopwatch`; der Core führt maximal acht feste Schritte pro Update aus und erhält den verbleibenden Rückstand. Die Physikzustände werden nach dem Update als Snapshots in den Renderer übergeben. Im Basislauf werden Reset-Kosten mitgemessen.
 
 ## Schichten und Abhängigkeiten
 

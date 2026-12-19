@@ -1,6 +1,6 @@
 # Anforderungen und Abnahme
 
-Stand: 2026-12-19. Alle Implementierungsanforderungen sind derzeit **offen**. Die IDs dienen später zur Zuordnung von Tests, Benchmarks und Fortschritt. „Fest“ bezeichnet eine Nutzeranforderung, nicht deren technische Erfüllung. Annahmen stehen in [DECISIONS.md](DECISIONS.md).
+Stand: 2026-12-19. Die Abnahme von v0.1 ist offen; einzelne Core-, Physik- und Renderer-Anteile sind implementiert. Aktueller Prüfstand in [PROGRESS.md](PROGRESS.md). Die IDs dienen später zur Zuordnung von Tests, Benchmarks und Fortschritt. „Fest“ bezeichnet eine Nutzeranforderung, nicht deren technische Erfüllung. Annahmen stehen in [DECISIONS.md](DECISIONS.md).
 
 ## Produkt und Plattform
 

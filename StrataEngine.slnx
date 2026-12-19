@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Strata.Core/Strata.Core.csproj" />
+    <Project Path="src/Strata.Physics/Strata.Physics.csproj" />
+    <Project Path="src/Strata.Rendering/Strata.Rendering.csproj" />
+    <Project Path="src/Strata.Sandbox/Strata.Sandbox.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Strata.Tests/Strata.Tests.csproj" />
+  </Folder>
+</Solution>

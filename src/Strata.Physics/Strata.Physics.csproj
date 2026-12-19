@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Strata.Core/Strata.Core.csproj" />
+    <PackageReference Include="BepuPhysics" />
+  </ItemGroup>
+</Project>

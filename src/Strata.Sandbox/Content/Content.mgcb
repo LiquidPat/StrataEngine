@@ -1,0 +1,11 @@
+/outputDir:bin/WindowsDX12
+/intermediateDir:obj/WindowsDX12
+/platform:WindowsDX12
+/profile:HiDef
+/compress:False
+
+#begin PixelScene.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Optimize
+/build:PixelScene.fx
