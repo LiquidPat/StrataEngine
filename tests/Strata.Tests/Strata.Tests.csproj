@@ -2,10 +2,12 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <TargetFramework>net10.0-windows</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Strata.Core/Strata.Core.csproj" />
     <ProjectReference Include="../../src/Strata.Physics/Strata.Physics.csproj" />
+    <ProjectReference Include="../../src/Strata.Rendering/Strata.Rendering.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />

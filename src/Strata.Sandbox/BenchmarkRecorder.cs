@@ -9,7 +9,7 @@ namespace Strata.Sandbox;
 
 internal readonly record struct FrameSample(double FrameMs, double UpdateMs, double SimulationMs, double DrawMs,
     int Steps, long CompletedSteps, double PendingMs, long OverloadedUpdates, int Boxes, int Awake, int StaticBodies,
-    int Shapes, int Resets);
+    int Shapes, int Resets, float Zoom, float Yaw, float Pitch);
 
 internal sealed class BenchmarkRecorder
 {
@@ -57,17 +57,21 @@ internal sealed class BenchmarkRecorder
         string summaryPath = Path.Combine(directory, $"{runId}.json");
         using (var csv = new StreamWriter(csvPath))
         {
-            csv.WriteLine("frame,frame_ms,update_ms,simulation_ms,draw_ms,steps,completed_steps,pending_ms,overloaded_updates,boxes,awake,sleeping,static_bodies,shapes,resets");
+            csv.WriteLine("frame,frame_ms,update_ms,simulation_ms,draw_ms,steps,completed_steps,pending_ms,overloaded_updates,boxes,awake,sleeping,static_bodies,shapes,resets,camera_zoom,camera_yaw,camera_pitch");
             for (int i = 0; i < samples.Count; i++)
             {
                 var s = samples[i];
                 csv.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"{i + 1},{s.FrameMs:F6},{s.UpdateMs:F6},{s.SimulationMs:F6},{s.DrawMs:F6},{s.Steps},{s.CompletedSteps},{s.PendingMs:F6},{s.OverloadedUpdates},{s.Boxes},{s.Awake},{s.Boxes - s.Awake},{s.StaticBodies},{s.Shapes},{s.Resets}"));
+                    $"{i + 1},{s.FrameMs:F6},{s.UpdateMs:F6},{s.SimulationMs:F6},{s.DrawMs:F6},{s.Steps},{s.CompletedSteps},{s.PendingMs:F6},{s.OverloadedUpdates},{s.Boxes},{s.Awake},{s.Boxes - s.Awake},{s.StaticBodies},{s.Shapes},{s.Resets},{s.Zoom:F6},{s.Yaw:F6},{s.Pitch:F6}"));
             }
         }
         var report = new
         {
-            scenario = "v0.1 simple box drops; fixed layout resets every 300 simulation ticks",
+            scenario = "v0.2 simple box drops; fixed layout resets every 300 simulation ticks",
+            cameraMode = options.CameraSweep ? "sweep" : "fixed",
+            camera = new { minZoom = samples.Min(s => s.Zoom), maxZoom = samples.Max(s => s.Zoom),
+                minPitch = samples.Min(s => s.Pitch), maxPitch = samples.Max(s => s.Pitch),
+                minYaw = samples.Min(s => s.Yaw), maxYaw = samples.Max(s => s.Yaw) },
             runId,
             timestampUtc = DateTimeOffset.UtcNow,
             operatingSystem = RuntimeInformation.OSDescription,

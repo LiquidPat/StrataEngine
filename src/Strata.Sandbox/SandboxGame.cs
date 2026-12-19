@@ -16,13 +16,15 @@ internal sealed class SandboxGame : Game
     private readonly DropScene scene;
     private FixedStepClock clock = new();
     private readonly BoxSnapshot[] snapshots;
+    private readonly RenderBox[] renderBoxes;
+    private static readonly Color[] BoxColors = [new(236, 159, 72), new(84, 180, 191), new(199, 101, 98)];
+    private readonly PixelCamera camera = new();
     private readonly BenchmarkRecorder? recorder;
     private readonly Action<float> simulate;
     private PixelRenderer? renderer;
     private readonly HashSet<Keys> heldKeys = [];
     private readonly Queue<Keys> pendingKeys = [];
     private int previousWheel;
-    private float zoom = 1f;
     private bool paused;
     private long previousUpdate;
     private long warmupStart;
@@ -41,6 +43,7 @@ internal sealed class SandboxGame : Game
     private long controlStageStart;
     private long controlTick;
     private float controlZoom;
+    private Vector3 controlTarget;
     private float initialMinY;
 
     public bool Completed { get; private set; }
@@ -63,12 +66,13 @@ internal sealed class SandboxGame : Game
         IsMouseVisible = true;
         Content.RootDirectory = "Content";
         Window.AllowUserResizing = options.BenchmarkDirectory is null;
-        Window.Title = "Strata Engine v0.1 | WindowsDX12";
+        Window.Title = "Strata Engine v0.2 | WindowsDX12";
         scene = new DropScene(options.Bodies);
         snapshots = new BoxSnapshot[options.Bodies];
+        renderBoxes = new RenderBox[options.Bodies + 1];
         if (options.BenchmarkDirectory is not null)
             recorder = new BenchmarkRecorder(options);
-        Completed = recorder is null && !options.VerifyRenderer && !options.VerifyControls;
+        Completed = recorder is null && !options.VerifyRenderer && !options.VerifyControls && options.CameraCaptureDirectory is null;
         simulate = seconds => scene.Step(seconds, recorder is not null);
         if (Completed)
         {
@@ -100,14 +104,16 @@ internal sealed class SandboxGame : Game
         drewFrame = false;
         previousUpdate = now;
 
+        if (options.CameraCaptureDirectory is not null)
+            return;
         if (options.VerifyRenderer)
         {
-            if (verificationStage == 1)
+            if (verificationStage == 1 || verificationStage == 3)
             {
-                graphics.PreferredBackBufferWidth = 720;
-                graphics.PreferredBackBufferHeight = 405;
+                graphics.PreferredBackBufferWidth = verificationStage == 1 ? 720 : 384;
+                graphics.PreferredBackBufferHeight = verificationStage == 1 ? 405 : 216;
                 graphics.ApplyChanges();
-                verificationStage = 2;
+                verificationStage++;
             }
             return;
         }
@@ -122,7 +128,7 @@ internal sealed class SandboxGame : Game
             bool wasPaused = paused;
             if (options.VerifyControls)
                 PrepareControlProbe();
-            HandleInput();
+            HandleInput(elapsed);
             if (wasPaused)
                 elapsed = TimeSpan.Zero;
         }
@@ -142,10 +148,14 @@ internal sealed class SandboxGame : Game
         if (options.VerifyControls)
             CheckControlProbe(now);
 
+        if (options.CameraSweep)
+            UpdateCameraSweep();
+
         if (recorder is null && (titleUpdate == 0 || Stopwatch.GetElapsedTime(titleUpdate, now).TotalSeconds >= 0.5))
         {
             Window.Title = $"Strata DX12 | {awake}/{boxCount} awake | tick {clock.CompletedSteps} | " +
-                           $"debt {clock.PendingSeconds * 1000:F1} ms | {(paused ? "paused" : "running")} | zoom {zoom:F2}";
+                           $"debt {clock.PendingSeconds * 1000:F1} ms | {(paused ? "paused" : "running")} | zoom {camera.Zoom:F3} | " +
+                           $"Q rot {(camera.RotationEnabled ? "on" : "off")} {camera.Yaw:F0}° | E tilt {(camera.TiltEnabled ? "on" : "off")} {camera.Pitch:F0}°";
             titleUpdate = now;
         }
         updateMs = Stopwatch.GetElapsedTime(now).TotalMilliseconds;
@@ -182,7 +192,7 @@ internal sealed class SandboxGame : Game
         recorder!.Add(new FrameSample(elapsed.TotalMilliseconds, updateMs, simulationMs, drawMs, steps,
             clock.CompletedSteps, clock.PendingSeconds * 1000,
             clock.OverloadedUpdates, boxCount, awake, scene.Physics.StaticBodyCount,
-            scene.Physics.ShapeCount, scene.ResetCount - resetsAtStart));
+            scene.Physics.ShapeCount, scene.ResetCount - resetsAtStart, camera.Zoom, camera.Yaw, camera.Pitch));
         if (Stopwatch.GetElapsedTime(measurementStart, now).TotalSeconds < options.DurationSeconds)
             return true;
         recorder.WriteReport(renderer!, parameters.BackBufferWidth, parameters.BackBufferHeight, parameters.PresentationInterval.ToString());
@@ -208,7 +218,7 @@ internal sealed class SandboxGame : Game
         pendingKeys.Clear();
     }
 
-    private void HandleInput()
+    private void HandleInput(TimeSpan elapsed)
     {
         var mouse = Mouse.GetState();
         if (!IsActive && !options.VerifyControls)
@@ -226,16 +236,52 @@ internal sealed class SandboxGame : Game
                 case Keys.N when paused: clock.StepOnce(simulate); break;
                 case Keys.R: scene.Reset(); break;
                 case Keys.OemPlus:
-                case Keys.Add: zoom *= 1.15f; break;
+                case Keys.Add: camera.SetZoom(camera.Zoom * 1.15f); break;
                 case Keys.OemMinus:
-                case Keys.Subtract: zoom /= 1.15f; break;
+                case Keys.Subtract: camera.SetZoom(camera.Zoom / 1.15f); break;
+                case Keys.Q: camera.SetRotationEnabled(!camera.RotationEnabled); break;
+                case Keys.E: camera.SetTiltEnabled(!camera.TiltEnabled); break;
+                case Keys.Left: camera.SetOrbit(camera.Yaw - 10, camera.Pitch); break;
+                case Keys.Right: camera.SetOrbit(camera.Yaw + 10, camera.Pitch); break;
+                case Keys.Up: camera.SetOrbit(camera.Yaw, camera.Pitch + 5); break;
+                case Keys.Down: camera.SetOrbit(camera.Yaw, camera.Pitch - 5); break;
+                case Keys.A: camera.PanPixels(-8, 0); break;
+                case Keys.D: camera.PanPixels(8, 0); break;
+                case Keys.W: camera.PanPixels(0, 8); break;
+                case Keys.S: camera.PanPixels(0, -8); break;
+                case Keys.Home: camera.Reset(); break;
             }
         }
 
         if (!options.VerifyControls)
-            zoom *= MathF.Pow(1.15f, (mouse.ScrollWheelValue - previousWheel) / 120f);
-        zoom = Math.Clamp(zoom, PixelRenderer.MinimumZoom, PixelRenderer.MaximumZoom);
+        {
+            float wheelSteps = Math.Clamp(((long)mouse.ScrollWheelValue - previousWheel) / 120f, -100, 100);
+            camera.SetZoom(camera.Zoom * MathF.Pow(1.15f, wheelSteps));
+        }
+        // Taps remain responsive even between updates. Held movement uses elapsed time, not OS key-repeat timing.
+        float seconds = (float)Math.Min(elapsed.TotalSeconds, 0.1);
+        int Axis(Keys positive, Keys negative) => (heldKeys.Contains(positive) ? 1 : 0) - (heldKeys.Contains(negative) ? 1 : 0);
+        int horizontal = Axis(Keys.D, Keys.A);
+        int vertical = Axis(Keys.W, Keys.S);
+        if (horizontal != 0 || vertical != 0)
+            camera.PanPixels(horizontal * 160 * seconds, vertical * 160 * seconds);
+        int rotation = Axis(Keys.Right, Keys.Left);
+        int tilt = Axis(Keys.Up, Keys.Down);
+        if (rotation != 0 || tilt != 0)
+            camera.SetOrbit(camera.Yaw + rotation * 90 * seconds, camera.Pitch + tilt * 60 * seconds);
         previousWheel = mouse.ScrollWheelValue;
+    }
+
+    private void UpdateCameraSweep()
+    {
+        // A 15-second cycle driven by simulation ticks, independent of render frequency.
+        float phase = (clock.CompletedSteps % 900) / 900f;
+        float triangle = 1f - Math.Abs(2f * phase - 1f);
+        camera.SetRotationEnabled(true);
+        camera.SetTiltEnabled(true);
+        camera.SetZoom(camera.Settings.MinimumZoom * MathF.Pow(camera.Settings.MaximumZoom / camera.Settings.MinimumZoom, triangle));
+        camera.SetOrbit(PixelCamera.DefaultYaw + 360f * phase,
+            MathHelper.Lerp(camera.Settings.MinimumPitch, camera.Settings.MaximumPitch, triangle));
     }
 
     private void PrepareControlProbe()
@@ -259,11 +305,18 @@ internal sealed class SandboxGame : Game
             case 2: Tap(Keys.N); break;
             case 3: Tap(Keys.R); break;
             case 4:
-                controlZoom = zoom;
+                controlZoom = camera.Zoom;
                 Tap(Keys.Add);
                 break;
             case 5: Tap(Keys.Subtract); break;
-            case 6: Tap(Keys.Space); break;
+            case 6: Tap(Keys.Left); Tap(Keys.Up); break;
+            case 7: Tap(Keys.Q); Tap(Keys.Right); Tap(Keys.Up); break;
+            case 8: Tap(Keys.E); Tap(Keys.Up); Tap(Keys.D); break;
+            case 9: Tap(Keys.Q); Tap(Keys.E); break;
+            case 10: OnKeyDown(this, new InputKeyEventArgs(Keys.D)); break;
+            case 12: OnKeyUp(this, new InputKeyEventArgs(Keys.D)); break;
+            case 13: Tap(Keys.Home); break;
+            case 14: Tap(Keys.Space); break;
         }
     }
 
@@ -305,21 +358,58 @@ internal sealed class SandboxGame : Game
                 controlStage = 4;
                 break;
             case 4:
-                Require(Math.Abs(zoom - Math.Clamp(controlZoom * 1.15f, PixelRenderer.MinimumZoom, PixelRenderer.MaximumZoom)) < 0.0001f,
+                Require(Math.Abs(camera.Zoom - controlZoom * 1.15f) < 0.0001f,
                     "zoom-in input not applied.");
                 controlStage = 5;
                 break;
             case 5:
-                Require(Math.Abs(zoom - controlZoom) < 0.0001f, "zoom-out did not restore the zoom.");
+                Require(Math.Abs(camera.Zoom - controlZoom) < 0.0001f, "zoom-out did not restore the zoom.");
                 Console.WriteLine("PASS: zoom-in and zoom-out through buffered input.");
                 controlStage = 6;
                 break;
             case 6:
-                Require(!paused && clock.CompletedSteps == controlTick, "resume consumed paused time.");
-                controlStageStart = now;
+                Require(camera.Yaw == PixelCamera.DefaultYaw && camera.Pitch == PixelCamera.DefaultPitch, "disabled orbit changed.");
                 controlStage = 7;
                 break;
             case 7:
+                Require(camera.RotationEnabled && Math.Abs(camera.Yaw - PixelCamera.DefaultYaw - 10) < 0.001f && camera.Pitch == PixelCamera.DefaultPitch,
+                    "independent rotation toggle failed.");
+                controlStage = 8;
+                break;
+            case 8:
+                Require(camera.TiltEnabled && camera.Pitch == PixelCamera.DefaultPitch + 5 && camera.Target != PixelCamera.DefaultTarget,
+                    "tilt or pan failed.");
+                controlStage = 9;
+                break;
+            case 9:
+                Require(!camera.RotationEnabled && !camera.TiltEnabled && camera.Yaw == PixelCamera.DefaultYaw && camera.Pitch == PixelCamera.DefaultPitch,
+                    "disabling orbit did not restore fixed angles.");
+                controlStage = 10;
+                break;
+            case 10:
+                controlTarget = camera.Target;
+                controlStage = 11;
+                break;
+            case 11:
+                Require(camera.Target != controlTarget, "held pan did not continue across updates.");
+                controlTarget = camera.Target;
+                controlStage = 12;
+                break;
+            case 12:
+                Require(camera.Target == controlTarget, "released pan continued moving.");
+                controlStage = 13;
+                break;
+            case 13:
+                Require(camera.Target == PixelCamera.DefaultTarget && camera.Zoom == 1, "camera reset failed.");
+                Console.WriteLine("PASS: fixed angles, independent rotation/tilt toggles, tap/held/released pan and camera reset.");
+                controlStage = 14;
+                break;
+            case 14:
+                Require(!paused && clock.CompletedSteps == controlTick, "resume consumed paused time.");
+                controlStageStart = now;
+                controlStage = 15;
+                break;
+            case 15:
                 Require(Stopwatch.GetElapsedTime(controlStageStart, now).TotalSeconds < 20, "boxes did not settle.");
                 if (clock.CompletedSteps > controlTick && awake == 0)
                 {
@@ -336,28 +426,44 @@ internal sealed class SandboxGame : Game
 
     protected override void Draw(GameTime gameTime)
     {
+        if (options.CameraCaptureDirectory is not null)
+        {
+            CameraProbe.Run(renderer!, options.CameraCaptureDirectory);
+            Completed = true;
+            Exit();
+            return;
+        }
         if (options.VerifyRenderer)
         {
             var pp = GraphicsDevice.PresentationParameters;
-            int expectedWidth = verificationStage == 0 ? InitialWidth : 720;
-            int expectedHeight = verificationStage == 0 ? InitialHeight : 405;
+            int expectedWidth = verificationStage switch { 0 => InitialWidth, 2 => 720, _ => 384 };
+            int expectedHeight = verificationStage switch { 0 => InitialHeight, 2 => 405, _ => 216 };
             if (pp.BackBufferWidth != expectedWidth || pp.BackBufferHeight != expectedHeight)
                 throw new InvalidOperationException($"Expected {expectedWidth}x{expectedHeight}, got {pp.BackBufferWidth}x{pp.BackBufferHeight}.");
             renderer!.VerifyRenderPath();
             Console.WriteLine($"PASS: HLSL palette, 3D depth, render target and point-scaled backbuffer at {pp.BackBufferWidth}x{pp.BackBufferHeight}.");
-            if (verificationStage == 2)
+            if (verificationStage == 4)
             {
                 Completed = true;
                 Exit();
             }
             else
             {
-                verificationStage = 1;
+                verificationStage++;
             }
             return;
         }
         long start = Stopwatch.GetTimestamp();
-        renderer!.Render(snapshots.AsSpan(0, boxCount), DropScene.FloorSize, zoom);
+        for (int i = 0; i < boxCount; i++)
+        {
+            var box = snapshots[i];
+            renderBoxes[i] = new RenderBox(Matrix.CreateFromQuaternion(box.Orientation) * Matrix.CreateTranslation(box.Position),
+                BoxColors[box.Id % BoxColors.Length]);
+        }
+        // Floor last, so correct occlusion relies on the depth buffer.
+        renderBoxes[boxCount] = new RenderBox(Matrix.CreateScale(DropScene.FloorSize) * Matrix.CreateTranslation(0, -DropScene.FloorSize.Y / 2, 0),
+            new Color(90, 116, 113));
+        renderer!.Render(renderBoxes.AsSpan(0, boxCount + 1), camera.ViewProjection);
         drawMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         drewFrame = true;
         base.Draw(gameTime);

@@ -1,15 +1,15 @@
 # Technische Architektur
 
-Stand: 2026-12-19. Grundgerüst v0.1 umgesetzt und abgenommen; nachfolgende Architektur als Entwurf. Die Modulnamen beschreiben Verantwortlichkeiten; es sollen nur die im aktuellen Meilenstein benötigten Projekte entstehen. ECS-Bibliothek, Job-System, Editor-Toolkit und Mod-Sprache sind nicht ausgewählt.
+Stand: 2026-12-19. Grundgerüst v0.1 abgenommen, Renderer und Kamera v0.2 implementiert. Nachfolgende Architektur der späteren Systeme als Entwurf. Die Modulnamen beschreiben Verantwortlichkeiten; es sollen nur die im aktuellen Meilenstein benötigten Projekte entstehen. ECS-Bibliothek, Job-System, Editor-Toolkit und Mod-Sprache sind nicht ausgewählt.
 
-## Implementierte Modulgrenzen in v0.1
+## Implementierte Modulgrenzen in v0.2
 
 - `Strata.Core` enthält die Festzeitsteuerung, unveränderliche Pose-Snapshots und Framezeitstatistik. Es benötigt keine Engine-Bibliothek.
 - `Strata.Physics` referenziert Core und besitzt Bepu-Simulation, Shapes, Körper und Speicherpool; öffentliche Zustandsdaten verwenden `System.Numerics`.
-- `Strata.Rendering` referenziert Core und MonoGame Native. Es zeichnet Snapshots in ein festes 3D-Render-Target und skaliert die Pixel-Ausgabe. Der Renderer prüft native DX12-Handles.
-- `Strata.Sandbox` ist der WindowsDX12-Host. Er besitzt Testszene, Eingabe, HLSL-Content-Build, Runtime-Paket, Festzeit-Aufruf und Benchmark. `Strata.Tests` prüft Core und Physik isoliert. Spätere Module entstehen in ihren Meilensteinen.
+- `Strata.Rendering` referenziert MonoGame Native. `PixelRenderer` zeichnet `RenderBox`-Instanzen (Weltmatrix und Tint) mit einer übergebenen View-Projection-Matrix in das 3D-Render-Target, danach erfolgt die Pixel-Ausgabe. `PixelCamera` verwaltet Projektion, Ziel, Zoom, Drehung, Neigung und Pixelraster. Die native DX12-Prüfung bleibt Teil des Renderers.
+- `Strata.Sandbox` ist der WindowsDX12-Host. Er besitzt Testszene, Eingabe, HLSL-Content-Build, Runtime-Paket, Festzeit-Aufruf und Benchmark. Der Host wandelt Physik-Snapshots und Boden in Renderinstanzen um. `Strata.Tests` prüft Core, Physik und die Kameramathematik ohne GPU. Spätere Module entstehen in ihren Meilensteinen.
 
-Der aktuelle Host verwendet die reale verstrichene Zeit der monotonen `Stopwatch`; der Core führt maximal acht feste Schritte pro Update aus und erhält den verbleibenden Rückstand. Die Physikzustände werden nach dem Update als Snapshots in den Renderer übergeben. Im Basislauf werden Reset-Kosten mitgemessen. Windows-Release-Build und CPU-Basislauf wurden in CI und auf Windows 11 erfolgreich geprüft; dort bestanden auch der reale DX12-/HLSL-Readback, die Sandbox-Kontrollprobe und drei grafische Basisläufe (siehe [PROGRESS.md](PROGRESS.md)).
+Der aktuelle Host verwendet die reale verstrichene Zeit der monotonen `Stopwatch`. Der Core führt maximal acht feste Schritte pro Update aus und erhält den verbleibenden Rückstand. Die Physikzustände werden nach dem Update als Snapshots übernommen und in Geometrieinstanzen für das Zeichnen umgewandelt. Im Basislauf werden Reset-Kosten mitgemessen. Die Kamerafahrt des Sweep-Benchmarks liest den abgeschlossenen Simulationstick und ändert ausschließlich die Kamera. Die überprüften Ergebnisse stehen in [PROGRESS.md](PROGRESS.md).
 
 ## Schichten und Abhängigkeiten
 
@@ -44,7 +44,9 @@ Wiederholbare Szenarien brauchen feste Seeds und aufgezeichnete Eingaben. Plattf
 
 MonoGame stellt die Plattform-/Grafikgrundlage; Strata implementiert Szenenaufbau, Renderablauf und Stil. Der geplante Pfad ist ein WindowsDX12-Host mit HLSL-Effekt, 3D-Geometrie, Tiefentest und niedriger interner Renderauflösung, die kontrolliert skaliert wird. Licht, Schatten, LOD und fortgeschrittene Effekte werden stufenweise ergänzt. Keine pauschale Zusage für DX12-Spezialfunktionen, die MonoGame möglicherweise nicht exponiert.
 
-Die initiale Recherche belegt WindowsDX12 upstream. **Die Strata-Laufzeitintegration ist für v0.1 verifiziert.** Auf einer AMD Radeon RX 9070 XT unter Windows 11 belegten native Handles das tatsächliche DirectX-12-Backend; der eigene HLSL-Effekt und die Ausgabe wurden per GPU-Readback geprüft. Paketversionen und Quellen stehen in [DECISIONS.md](DECISIONS.md).
+Die initiale Recherche belegt WindowsDX12 upstream. **Die Strata-Laufzeitintegration ist für v0.2 funktional verifiziert.** Auf einer AMD Radeon RX 9070 XT unter Windows 11 belegten native Handles das tatsächliche DirectX-12-Backend. Der eigene HLSL-Effekt und die Ausgabe wurden per GPU-Readback geprüft. Paketversionen und Quellen stehen in [DECISIONS.md](DECISIONS.md).
+
+Der v0.2-Szenenpass verwendet opaque Blend, 24-Bit-Tiefenpuffer, eine feste Boxgeometrie und den eigenen HLSL-Farbshader. Danach zeichnet der Ausgabepass das interne Target mit Point-Sampling in die zentrierte, ganzzahlige Ausgabe (unterhalb der internen Größe proportional verkleinert). Der Kamerablick wird aus orthonormalen Achsen berechnet; die Translation in den beiden Bildachsen wird auf `13 / Zoom / 270` Welteinheiten gerundet. Bei identischer Orientierung und Zoom bleibt die Darstellung bis zum Überschreiten einer Pixelgrenze stabil. Das Ziel bleibt in voller Gleitkommagenauigkeit erhalten, damit kleine Bewegungen akkumulieren. Die Projektion verwendet für die Testszene die definierten Arbeitsparameter D-017. Für größere Weltkoordinaten ist die Präzision in v0.3 erneut zu prüfen.
 
 Zum Abschluss von v0.1 wurden unter Windows 11 folgende Punkte geprüft:
 

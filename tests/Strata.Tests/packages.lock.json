@@ -1,7 +1,7 @@
 {
   "version": 2,
   "dependencies": {
-    "net10.0": {
+    "net10.0-windows7.0": {
       "Microsoft.NET.Test.Sdk": {
         "type": "Direct",
         "requested": "[18.13.0, 18.13.0]",
@@ -99,7 +99,13 @@
         "type": "Project",
         "dependencies": {
           "BepuPhysics": "[2.4.0, 2.4.0]",
-          "Strata.Core": "[0.1.0, )"
+          "Strata.Core": "[0.2.0, )"
+        }
+      },
+      "strata.rendering": {
+        "type": "Project",
+        "dependencies": {
+          "MonoGame.Framework.Native": "[3.8.6.1, 3.8.6.1]"
         }
       },
       "BepuPhysics": {
@@ -110,6 +116,12 @@
         "dependencies": {
           "BepuUtilities": "2.4.0"
         }
+      },
+      "MonoGame.Framework.Native": {
+        "type": "CentralTransitive",
+        "requested": "[3.8.6.1, 3.8.6.1]",
+        "resolved": "3.8.6.1",
+        "contentHash": "fHR1QObbJO7HxR2drafxYPSlWf8SK3IdIRWm8IBl0+w6iKOMleqQ4a0F5KhfOAFNEMoHhuW2qFmh2a1t80Jy7A=="
       }
     }
   }

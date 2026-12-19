@@ -2,7 +2,7 @@
 
 Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine mit stilisierter Pixel-Art-Darstellung**. Sie verbindet eine von Hand gestaltete, erweiterbare große Welt mit Physik, prozeduralen Fahrzeugverformungen und zerstörbaren Bäumen und Objekten. Rendering, Simulation, Editor und anwendungsspezifische Logik bleiben getrennt.
 
-**Stand: 19. Dezember 2026 — v0.1 abgenommen.** Core, Bepu-Adapter, Windows-Sandbox, DX12-Renderer, Test- und Benchmarkcode sind implementiert. Windows-11-Release-Build, zehn Logiktests, beide DX12/HLSL-Readback-Prüfungen, Sandbox-Sicht- und Kontrolltest sowie drei grafische 100-Boxen-Basisläufe sind erfolgreich nachgewiesen. Die weiterführenden Funktionen im Zielbild sind geplante Meilensteine.
+**Stand: 19. Dezember 2026 — v0.2 in Abnahme.** Renderer und Kamera sind implementiert. Der Windows-11-Release-Build, 25 Logiktests, DX12/HLSL-Readbacks, Kameragrenzen, Pixelstabilität und Sandbox-Kontrolltest sind nachgewiesen. Die Wiederholung der grafischen 100-Boxen-Basisläufe folgt.
 
 ## Plattform und Technologie
 
@@ -42,7 +42,7 @@ MonoGame führt ein eigenes WindowsDX12-Ziel und entsprechende Pakete. Konkrete 
 | [DECISIONS.md](docs/DECISIONS.md) | Entscheidungen, Annahmen, Backend-Nachweise und offene Fragen |
 | [PROGRESS.md](docs/PROGRESS.md) | Tatsächlicher Fortschritt, Prüfungen und nächste Schritte |
 
-## Entwicklung und v0.1-Abnahme
+## Entwicklung und Abnahme
 
 Voraussetzungen sind Windows 11 x64, für die Grafikausführung eine DX12- und Shader-Model-6-fähige GPU mit geeignetem Treiber sowie das [.NET-10-SDK 10.0.405](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Die Windows-Sandbox nutzt die festgelegten offiziellen MonoGame Native-/Runtime-Pakete und MGCB 3.8.6.1 mit DXC (SM6), BepuPhysics 2.4.0 und transitive Lockfiles. MGCB erlaubt Major-Rollforward. Für die reproduzierbare Toolchain empfiehlt sich eine .NET-Installation mit ausschließlich der .NET-10-Runtime; die CI installiert das SDK isoliert. Bei fehlenden nativen Voraussetzungen sind die Fehlermeldungen des DX12-Pfads maßgeblich. Diese Kombination wurde unter Windows 11 Pro (Build 26200) mit AMD Radeon RX 9070 XT, Treiber 32.0.31021.5001, verifiziert.
 
@@ -58,9 +58,9 @@ dotnet build StrataEngine.slnx -c Release --no-restore
 dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-restore
 ```
 
-Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [abschließende Windows-Workflow](https://github.com/LiquidPat/StrataEngine/actions/runs/50540439472) hat Restore, Build, XNB-/MGFX-Format, Logiktests und CPU-Basislauf erfolgreich geprüft. Der frische Windows-11-Zielcheckout und die GPU-Abnahme wurden ebenfalls erfolgreich ausgeführt. Die Prüfergebnisse stehen in [PROGRESS.md](docs/PROGRESS.md).
+Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow für v0.1](https://github.com/LiquidPat/StrataEngine/actions/runs/50540439472) hat Restore, Build, XNB-/MGFX-Format, Logiktests und CPU-Basislauf erfolgreich geprüft. Die Prüfergebnisse der aktuellen Version stehen in [PROGRESS.md](docs/PROGRESS.md).
 
-Für isolierte Core-/Physikprüfungen gibt es folgenden grafikunabhängigen Befehl. Die Tests laufen ohne Engine-Fenster und verwenden die originale Physikbibliothek.
+Für isolierte Core-, Physik- und Kameraprüfungen gibt es folgenden grafikunabhängigen Befehl. Die Tests laufen unter Windows ohne Engine-Fenster und verwenden die originale Physikbibliothek und MonoGame-Mathematik.
 
 ```powershell
 dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release
@@ -79,8 +79,16 @@ Die Sandbox zeigt eine orthografische 3D-Szene aus 24 fallenden, kollidierenden 
 | Leertaste | Pause / Fortsetzen |
 | N | Einzelschritt (während Pause) |
 | R | Box-Szene zurücksetzen |
-| Mausrad oder + / − | Grundzoom 0,7 bis 2,5 |
+| Mausrad oder + / − | Zoom 0,125 bis 8 |
+| W / A / S / D | Kamera in der Bildebene verschieben (auch gehalten) |
+| Q | Horizontale Drehung freigeben / festen Winkel wiederherstellen |
+| E | Neigung freigeben / festen Winkel wiederherstellen |
+| ← / → | Horizontal drehen, wenn Q aktiv ist (auch gehalten) |
+| ↑ / ↓ | Neigung 10–75° ändern, wenn E aktiv ist (auch gehalten) |
+| Pos1 / Home | Kamera zurücksetzen (Zoom 1, feste Winkel, Startposition) |
 | Esc | Beenden |
+
+Die Kamera startet mit festen Winkeln (Yaw 38,29°, Pitch 24,82°). Die orthografische Bildhöhe beträgt 13 / Zoom Welteinheiten, also 104 bis 1,625. `CameraSettings` erlaubt abweichende Zoom- und Neigungsgrenzen. Bei fester Orientierung und festem Zoom wird die Ansicht in der Bildebene auf das interne Pixelraster gerundet; die ungerundete Zielposition bleibt dabei erhalten. Drehung und Zoom verändern die Projektion kontinuierlich und können die Geometrie auf neue Pixel abbilden.
 
 ### Windows-11-Grafikprüfung
 
@@ -88,27 +96,34 @@ Die Sandbox zeigt eine orthografische 3D-Szene aus 24 fallenden, kollidierenden 
 dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --verify-renderer
 ```
 
-Beim Start werden tatsächliche Backend-Kennung, Geräte-/Adapter-/Queue-Verfügbarkeit und Adaptername von MonoGame protokolliert. Erwartet werden `Backend=DirectX12`, `device=True`, `physicalDevice=True`, `queue=True` und ein Hardwareadapter. Der native Pfad wird geprüft, bevor der Effekt geladen wird. Der automatische Grafiktest verwendet denselben Renderer und den gleichen Effekt wie die Szene. Er zeichnet zwei überlappende Boxen in absichtlich ungünstiger Reihenfolge und liest das Ergebnis aus dem Render-Target aus. Erwartet werden die quantisierten HLSL-Farben für nahe und entfernte Box, anschließend pixelgenaues Point-Upscaling einschließlich schwarzer Ränder. Der zweite Durchlauf prüft den Wechsel von 960 × 540 auf 720 × 405. Erfolg wird erst bei zwei `PASS`-Meldungen und Exitcode 0 gewertet. Der Test ist auf dem Windows-11-Rechner mit Hardware-GPU durchzuführen.
+Beim Start werden tatsächliche Backend-Kennung, Geräte-/Adapter-/Queue-Verfügbarkeit und Adaptername von MonoGame protokolliert. Erwartet werden `Backend=DirectX12`, `device=True`, `physicalDevice=True`, `queue=True` und ein Hardwareadapter. Der native Pfad wird geprüft, bevor der Effekt geladen wird. Der automatische Grafiktest verwendet denselben Renderer und den gleichen Effekt wie die Szene. Er zeichnet zwei überlappende Boxen in absichtlich ungünstiger Reihenfolge und liest das Ergebnis aus dem Render-Target und Backbuffer aus. Drei erfolgreiche Durchläufe bei 960 × 540, 720 × 405 und 384 × 216 belegen Tiefentest, HLSL-Farben, ganzzahlige Vergrößerung mit Rändern sowie Point-Verkleinerung. Der Test ist auf dem Windows-11-Rechner mit Hardware-GPU durchzuführen.
 
-Zusätzlich die normale Szene starten, ruhende Stapel und Bodenkontakt, Zoom in beide Richtungen und manuelle Fenstergrößenwechsel beobachten. Der folgende Kontrolltest führt Pause, Einzelschritt, Reset, Zoom und Fortsetzung im laufenden DX12-Host über dieselben gepufferten Eingabe-Handler aus und prüft feste Ticks sowie ruhende Boxen am Boden:
+```powershell
+dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --verify-camera benchmarks/camera
+```
+
+Der Kameratest vergleicht interne GPU-Pixel nach einer Verschiebung um einen Viertelpixel und einen ganzen Pixel auf beiden Achsen, prüft sichtbare Geometrie in 16 Kombinationen aus Zoom-, Neigungs- und Drehgrenzen und exportiert sechs PNG-Referenzansichten (fest, nah, fern, gedreht, steil, flach). Alle `PASS`-Meldungen und Exitcode 0 belegen die automatisierten Prüfungen. Die PNGs dienen der ergänzenden Sichtprüfung.
+
+Der folgende Kontrolltest führt Pause, Einzelschritt, Reset, Zoom, Drehung, Neigung, Kameraverschiebung und Fortsetzung im laufenden DX12-Host über dieselben gepufferten Eingabe-Handler aus und prüft feste Ticks sowie ruhende Boxen am Boden:
 
 ```powershell
 dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --verify-controls
 ```
 
-Der Kontrolltest erzeugt kurze Eingabeereignisse programmgesteuert und bestätigt fünf Prüfungen bei Exitcode 0. Die manuelle Bedienprüfung und die Ergebnisdaten, Windows-Version, GPU und Treiber werden in [PROGRESS.md](docs/PROGRESS.md) festgehalten.
+Der Kontrolltest erzeugt kurze sowie gehaltene und losgelassene Eingabeereignisse programmgesteuert und bestätigt sechs Prüfungen bei Exitcode 0. Die Ergebnisdaten, Windows-Version, GPU und Treiber werden in [PROGRESS.md](docs/PROGRESS.md) festgehalten.
 
 ### Basisbenchmark (Release)
 
 ```powershell
 .\scripts\run-benchmark.ps1 -Bodies 100 -Warmup 10 -Seconds 60
+.\scripts\run-benchmark.ps1 -Bodies 100 -Warmup 10 -Seconds 60 -Camera sweep
 ```
 
-Das Skript prüft Windows 11 und das SDK, führt den Release-Build aus und startet den Benchmark in einem 960 × 540 Fenster (480 × 270 intern, VSync deaktiviert). Nach 10 s Aufwärmen beginnen Szene und Zeitsteuerung von vorn. Die Messung dauert mindestens 60 s; ein fester Aufbau von bis zu 5 × 5 Spalten mit bis zu vier Boxebenen wird alle 300 Simulations-Ticks erneuert. Für Vergleichsläufe das Fenster im Vordergrund lassen; drei Wiederholungen mit passenden Bedingungen sind sinnvoll. Auflösung, Anzahl und Zeiten im Bericht überprüfen. Das Skript schreibt pro Lauf in einen eigenen Unterordner von `benchmarks/`:
+Das Skript prüft Windows 11 und das SDK, führt den Release-Build aus und startet den Benchmark in einem 960 × 540 Fenster (480 × 270 intern, VSync deaktiviert). Nach 10 s Aufwärmen beginnen Szene und Zeitsteuerung von vorn. Die Messung dauert mindestens 60 s. Ein fester Aufbau von bis zu 5 × 5 Spalten mit bis zu vier Boxebenen wird alle 300 Simulations-Ticks erneuert. Der Standardmodus `fixed` verwendet Zoom 1 und feste Winkel. `sweep` durchläuft alle 900 Ticks (15 s) den vollständigen Zoombereich und die Neigungsgrenzen mit einer vollen horizontalen Drehung. Für Vergleichsläufe das Fenster im Vordergrund lassen. Auflösung, Anzahl, Kamerawerte und Zeiten im Bericht überprüfen. Das Skript schreibt pro Lauf in einen eigenen Unterordner von `benchmarks/`:
 
 - `environment.json` mit Commit/Arbeitsbaum, SDK, Betriebssystem, CPU, GPU/Treiber, RAM und Energieprofil.
-- CSV mit Frameintervallen, Update-, Simulations- und Draw-Zeiten (CPU-seitige verstrichene Zeit), Ticks und Rückstand, Überlastzähler, Körper-/Shape-Zahlen und Reset-Zähler.
-- JSON mit Durchschnitts-FPS aus gesamter Framezeit, p50/p95/p99 und schlechtester Framezeit, Subsystem-Mittelwerten, Wach-/Schlafzahlen, Allokationen, GC und Prozessspeicher. GPU-Zeit ist ausdrücklich als nicht gemessen erfasst. Draw-Zeit beinhaltet kein Present; Frameintervalle erfassen auch Present und Scheduling.
+- CSV mit Frameintervallen, Update-, Simulations- und Draw-Zeiten (CPU-seitige verstrichene Zeit), Ticks und Rückstand, Überlastzähler, Körper-/Shape-Zahlen, Reset-Zähler und Zoom, Yaw, Pitch je Frame.
+- JSON mit Durchschnitts-FPS aus gesamter Framezeit, p50/p95/p99 und schlechtester Framezeit, Subsystem-Mittelwerten, Wach-/Schlafzahlen, Allokationen, GC, Prozessspeicher und beobachteten Kamerawertebereichen. GPU-Zeit ist als nicht gemessen erfasst. Draw-Zeit beinhaltet kein Present. Frameintervalle erfassen auch Present und Scheduling.
 
 Für eine zusätzliche CPU-Messung mit derselben Szene, 300 Aufwärm-Ticks und 3.000 gemessenen Ticks (50 s Simulationszeit) steht auf Windows folgender Befehl bereit. Dieser führt auf dem Windows-CI-Runner den Physikanteil aus und schreibt CSV und JSON mit Takt-, Aktivitäts- und Simulationszeiten. GPU- und Framezeiten fehlen bei diesem CPU-Lauf.
 
@@ -116,7 +131,7 @@ Für eine zusätzliche CPU-Messung mit derselben Szene, 300 Aufwärm-Ticks und 3
 dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --physics-baseline benchmarks/physics
 ```
 
-Dieser einfache Boxenlauf bildet v0.1 ab. Die spätere gemischte 100-Objekte-Last und die Ziele 60/30 FPS bleiben erst mit dem vollständigen Szenario und bestätigter Referenzhardware abnahmefähig.
+Dieser einfache Boxenlauf bildet die frühe Messgrundlage ab. Die spätere gemischte 100-Objekte-Last und die Ziele 60/30 FPS bleiben erst mit dem vollständigen Szenario und bestätigter Referenzhardware abnahmefähig.
 
 Die drei Windows-11-Abnahmeläufe vom 19. Dezember 2026 mit je 100 Boxen, 10 s Aufwärmen und 60 s Messdauer sind erfolgreich. Die gemessenen CPU-seitigen Frameintervalle bei 960 × 540 Ausgabe, 480 × 270 intern und Immediate Present ergaben 3.048–3.103 FPS, p95 0,594–0,605 ms und 0 überlastete Updates. GPU-Zeit wurde nicht gemessen. Ausführliche Messwerte und die Rohdatenprüfung stehen in [PROGRESS.md](docs/PROGRESS.md).
 

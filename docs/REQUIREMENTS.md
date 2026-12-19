@@ -1,6 +1,6 @@
 # Anforderungen und Abnahme
 
-Stand: 2026-12-19. Die technische Grundlage v0.1 wurde unter Windows 11 abgenommen. Aktueller Prüfstand in [PROGRESS.md](PROGRESS.md). Die IDs dienen später zur Zuordnung von Tests, Benchmarks und Fortschritt. „Fest“ bezeichnet eine Nutzeranforderung; technische Erfüllung wird durch die jeweiligen Prüfungen belegt. Annahmen stehen in [DECISIONS.md](DECISIONS.md).
+Stand: 2026-12-19. Die technische Grundlage v0.1 wurde unter Windows 11 abgenommen. Renderer und Kamera v0.2 wurden auf der Hardware-GPU funktional geprüft. Aktueller Prüfstand in [PROGRESS.md](PROGRESS.md). Die IDs dienen später zur Zuordnung von Tests, Benchmarks und Fortschritt. „Fest“ bezeichnet eine Nutzeranforderung; technische Erfüllung wird durch die jeweiligen Prüfungen belegt. Annahmen stehen in [DECISIONS.md](DECISIONS.md).
 
 ## Produkt und Plattform
 
@@ -17,8 +17,8 @@ Stand: 2026-12-19. Die technische Grundlage v0.1 wurde unter Windows 11 abgenomm
 
 | ID | Status | Anforderung | Nachweis bei Umsetzung |
 | --- | --- | --- | --- |
-| R-01 | Fest | Echte 3D-Welt, stilisierte Pixel-Art-Ausgabe | Tiefentest und 3D-Überdeckung in Testszene, eigener HLSL-Effekt und kontrollierte Ausgabeauflösung |
-| R-02 | Fest; Werte offen | Weiter Zoom, optionale Rotation/Neigung | Konfigurierbare Grenzen und An/Aus-Modus; nahe und weite Ansicht ohne NaN, Clipping-Fehler oder unbedienbare Kamera |
+| R-01 | Fest, v0.2 GPU-Funktionsprüfung bestanden | Echte 3D-Welt, stilisierte Pixel-Art-Ausgabe | Tiefentest und 3D-Überdeckung in Testszene, eigener HLSL-Effekt, kontrollierte Ausgabeauflösung und GPU-Pixelstabilität bei Kamerapan |
+| R-02 | Fest, v0.2 GPU-Funktionsprüfung bestanden (Arbeitsparameter D-017) | Weiter Zoom, optionale Rotation/Neigung | Konfigurierbare Grenzen und unabhängige An/Aus-Modi; feste sowie nahe und weite Ansichten mit endlicher Projektion, korrekter Tiefenlage und geprüfter Bedienung |
 | W-01 | Fest | Große handgebaute, erweiterbare Welt | Weitere Autorenregion ohne Änderung der Engine-Logik laden; kein zufälliger Weltgenerator als Erfüllungsnachweis |
 | W-02 | Annahme A-001 | 10 × 10 km als Planungsszenario | Größen-/Präzisions- und Streamingtest erst nach Bestätigung; keine harte Weltgrenze daraus ableiten |
 | W-03 | Fest | Simulation außerhalb der Kamera | Gleiches kontrolliertes Ereignis mit sichtbarer und abgewandter Kamera ausführen; Zustandsvergleich mit dokumentierter Toleranz |
@@ -27,7 +27,7 @@ Stand: 2026-12-19. Die technische Grundlage v0.1 wurde unter Windows 11 abgenomm
 | E-02 | Fest | Jahreszeiten und Tag-Nacht-Wechsel | Beschleunigter Zeitlauf durch Zyklusgrenzen; Zustand auch ohne Kamerasicht konsistent |
 | S-01 | Technischer Entwurf | Fester Simulationstakt, vom Rendern getrennt | Gleiche geskriptete Eingabe bei unterschiedlichen Renderfrequenzen; begrenzte Abweichung und sichtbare Überlastdiagnose |
 
-Die konkreten Zoomwerte, Umweltparameter und Toleranzen werden vor der jeweiligen Abnahme festgehalten. Sie sind nicht als bereits vereinbart zu behandeln.
+Die konkreten Kamera-Arbeitsparameter für v0.2 stehen in D-017. Weitere Umweltparameter und Toleranzen werden vor der jeweiligen Abnahme festgehalten.
 
 ## Physik und Schäden
 

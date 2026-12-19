@@ -12,7 +12,7 @@ Stand: 2026-12-19. Ein Eintrag „fest“ beschreibt eine Nutzervorgabe; er bewe
 | D-004 | Fest; v0.1 verifiziert | DirectX 12 als Grafik-Backend | Reales WindowsDX12-Backend, HLSL und Render-Readback nachgewiesen |
 | D-005 | Fest | Eigener Renderer, eigene prozedurale Zerstörung, eigener Engine-Editor | Bibliotheken liefern Grundlagen; Strata besitzt die anwendungsspezifischen Systeme |
 | D-006 | Fest | Große handgebaute und erweiterbare Welt, Simulation außerhalb des Bildes | Regions-/Aktivitätsverwaltung planen; Sichtbarkeit nicht mit Simulationsrelevanz gleichsetzen |
-| D-007 | Fest | Dynamisches Wetter, Jahreszeiten, Tag/Nacht; weiter Zoom und optionale Rotation/Neigung | Eigene Umwelt-/Kamerafunktionen in späteren Phasen; genaue Parameter offen |
+| D-007 | Fest | Dynamisches Wetter, Jahreszeiten, Tag/Nacht; weiter Zoom und optionale Rotation/Neigung | Kamerafunktionen v0.2 mit D-017-Arbeitsparametern; Umweltfunktionen in späteren Phasen |
 | D-008 | Fest | Fahrzeugbiegung, Reifengrip/Gewicht, zerstörbare Bäume/Objekte, Hitze/Feuer, kurzlebige Trümmer | Eigene Systeme auf Bepu-Grundlage; kein fertiges Verformungssystem voraussetzen |
 | D-009 | Fest | Keine Terrain- oder Gebäudezerstörung | Keine deformierbare Landschaft oder strukturelle Gebäudezerlegung implementieren |
 | D-010 | Fest | Modding vorgesehen, kein Multiplayer | Erweiterungspunkte später definieren; keine vorsorgliche Netzwerkarchitektur |
@@ -66,7 +66,8 @@ Routineentscheidungen innerhalb des aktuellen Meilensteins dürfen begründet ge
 | Unterstütztes .NET SDK, Architektur/RID und genaue Paket-/Content-Versionen | v0.1 | Windows-Restore/Build und Laufzeitprüfung; keine Versionsnummer nur aus Erinnerung wählen |
 | Zugang zu Windows 11 mit DX12-fähiger GPU | v0.1-Abnahme, erledigt | Hardware und tatsächlicher Funktionstest in PROGRESS.md protokolliert |
 | Fenster-/Content-/Shader-Besonderheiten des nativen Backends | v0.1 | Minimalversuch vor Ausbau des Renderers |
-| Kamera-, Licht-, Pixel- und LOD-Parameter | v0.2 | Repräsentative Nah-/Fernansicht und GPU-Messung |
+| Kameraparameter und Pixelstabilität | v0.2 | D-017, Nah-/Fernansicht und GPU-Readback geprüft; Benchmark folgt |
+| Licht-, Schatten- und LOD-Parameter | Mit späteren repräsentativen Weltinhalten | Geometrie-/Material- und Sichtweitenbudgets messen |
 | Regionsgröße, Koordinatenpräzision, Offscreen-Näherungen | v0.3 | Positions- und Zustandsübergangstests; Kosten messen |
 | Verformungsalgorithmus und Kollisionsapproximation | v0.4 | Kontakt-/Impulsprototyp, Stabilität und Zeitbudget |
 | Materialmodell, Feuer- und Trümmerbudgets | v0.5 | Wiederholte Stresszyklen einschließlich Bereinigung |
@@ -101,3 +102,9 @@ Routineentscheidungen innerhalb des aktuellen Meilensteins dürfen begründet ge
 - **D-015:** Normales Fenster mit Box-Physik, Rückstandsdiagnose, Grundzoom und Fensterwechsel geprüft. Die gepufferten MonoGame-`GameWindow.KeyDown`-/`KeyUp`-Ereignisse werden für diskrete Sandbox-Aktionen genutzt; wiederholte Down-Ereignisse derselben gehaltenen Taste werden unterdrückt. Die Kontrollprobe `--verify-controls` bestätigt den gemeinsamen Eingabepfad, Festzeit, Pause/Einzelschritt, Reset, Zoom und Bodenkontakt im DX12-Host.
 - **D-016:** Drei grafische Basisläufe mit exakt 100 einfachen Boxen, 480 × 270 intern, 960 × 540 Ausgabe, Immediate Present, 10 s Aufwärmen und je 60 s Messdauer wurden auf derselben Hardware durchgeführt und anhand der Rohdaten geprüft. Die Abnahme gilt für die v0.1-Messgrundlage. A-002/A-006 bleiben auf den späteren vollständigen Referenzbenchmark bezogen.
 - Damit ist die tatsächliche Strata-DX12-Integration für v0.1 nachgewiesen. Kein anderes Grafik-Backend und keine neue Abhängigkeit wurden für die Abnahme eingeführt. Konkrete Ergebnisse und weiter geltende Messgrenzen stehen in [PROGRESS.md](PROGRESS.md).
+
+## v0.2 — Kamera und Renderablauf, 2026-12-19
+
+- **D-017 (Arbeitsparameter, A-004):** Orthografische Kamera, Standardzoom 0,125–8 (64-fache Spannweite), vertikale Bildhöhe 13 / Zoom Welteinheiten (104–1,625), Yaw 38,29° und Pitch 24,82° im festen Modus. Yaw optional umlaufend, Pitch separat optional 10–75°. Beim Ausschalten einer Achse wird ihr Standardwinkel wiederhergestellt. Zoom- und Pitch-Grenzen werden über `CameraSettings` konfiguriert. Distanz 48, Near 0,1, Far 128 Welteinheiten für die aktuelle Testszene. Pan in der Bildebene, Zielposition in voller Genauigkeit; View-Translation wird bei gegebener Projektion auf das interne 480 × 270 Pixelraster gerundet. Orthografische Projektion, Auflösung und Werte sind technische Arbeitsentscheidungen für diese Phase. Die Präzision und Tiefenreichweite für die Großwelt werden in v0.3 überprüft.
+- **D-018 (Rendergrenze):** Eigener Szenen- und Ausgabepass, reiner Zeichenvertrag `RenderBox` plus View-Projection-Matrix; Entfernung der Core-Referenz aus Rendering, Umwandlung von Simulationszuständen im Host. Die Kamera kann unabhängig von Szene und Physik konfiguriert werden. Der eigene SM6-HLSL-Effekt und die bestehende Tiefen-/Point-Ausgabe bleiben Teil des Pfads. Der Testcode verwendet denselben Renderablauf. Keine neue Drittanbieterabhängigkeit.
+- **D-019 (Basisbenchmark):** Feste Kamera als Vergleich mit v0.1. Zusätzlich ein reproduzierbarer 900-Tick-Sweep mit exponentiellem Zoomverlauf zwischen den Grenzen, linearer Neigung und umlaufender Drehung. Pro Frame sind die Kamerawerte in CSV und ihre beobachteten Grenzen im JSON-Bericht enthalten. GPU-Zeit bleibt ohne Messung null. Die öffentliche [MonoGame GraphicsMetrics-API](https://docs.monogame.net/api/Microsoft.Xna.Framework.Graphics.GraphicsMetrics.html) stellt Renderzähler bereit. Die verwendeten CPU-Messpunkte erfassen verstrichene Zeit und keine getrennte GPU-Zeit.

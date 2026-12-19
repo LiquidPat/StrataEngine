@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 2026-12-19. Der Dokumentationsstart und v0.1 einschließlich Windows-11-/GPU-Abnahme sind abgeschlossen. Diese Phasen sind ein initialer Umsetzungsvorschlag auf Grundlage der zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar.
+Stand: 2026-12-19. Der Dokumentationsstart und v0.1 einschließlich Windows-11-/GPU-Abnahme sind abgeschlossen. v0.2 befindet sich in Abnahme. Diese Phasen beruhen auf den zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar.
 
 ## v0.1 — Technische Grundlage und verifizierte Testszene
 
@@ -35,13 +35,23 @@ Großwelt/Streaming, vollständige Offscreen-Simulation, Fahrzeuge, Biegung, Bau
 
 Auf einem Arbeitsrechner ohne Windows/GPU können Dokumentation, Projektstruktur und geeignete isolierte Logik vorbereitet werden. Fehlende Tests bleiben ausdrücklich offen. Bei fehlendem SDK ist zunächst dessen Verfügbarkeit zu klären; kein Produktport auf den Arbeitsrechner. Bei belegter DX12-Inkompatibilität den genauen Fehler und eine konkrete Entscheidungsvorlage dokumentieren, keine Ersatztechnologie eigenmächtig einführen. Unabhängige Arbeiten fortsetzen.
 
+## v0.2 — Renderer und Kamera (R-01/R-02)
+
+**Ziel:** Wiederverwendbarer eigener Renderablauf mit 3D-Tiefe, stabiler Pixel-Ausgabe und einem steuerbaren orthografischen Kameramodell.
+
+**Umfang und Abnahme:**
+
+- Eigene Szenenübergabe und HLSL-Pfad ohne Physikabhängigkeit im Renderer; Render-Target 480 × 270, DX12-Tiefentest sowie Point-Ausgabe mit ganzzahliger Vergrößerung und Verkleinerungsfall auf der Ziel-GPU prüfen.
+- Weiter, konfigurierbarer Zoom (Standard 0,125–8) sowie separat zuschaltbare horizontale Drehung und Neigung (Standard 10–75°), Pan und Rückkehr zur festen Kamera. Grenzen, endliche Projektion sowie Eingaben überprüfen.
+- Bei unverändertem Zoom und Blickwinkel Subpixelverschiebung stabil und Verschiebung um einen internen Pixel exakt prüfen. Nah-, Fern-, Dreh- und Neigungsansichten per GPU-Readback und visueller Prüfung belegen.
+- Regressionstests für die bestehende Zeitsteuerung und Physik ausführen. Den 100-Boxen-Basisbenchmark mit festem Blick und wiederholbarer Kamerafahrt aktualisieren und auf Windows 11 messen. Die Ergebnisse und Arbeitsparameter dokumentieren.
+
 ## Spätere Meilensteine
 
 Die Reihenfolge ist ein Planungsvorschlag. Jeder Schritt aktualisiert Benchmark und Regressionstests; Performancearbeit beginnt nicht erst am Ende.
 
 | Version | Schwerpunkt | Abnahmerichtung |
 | --- | --- | --- |
-| v0.2 | Renderer und Kamera | Eigener Renderablauf, Pixelstabilität, weiter Zoom, zuschaltbare Rotation/Neigung; definierte Werte und visuelle Tests (R-01/R-02) |
 | v0.3 | Welt und Simulationszustand | Handgebaute Regionen, räumliche Verwaltung, Streaming, Offscreen-/reduzierte Simulation; kontrollierte Zustandsübergänge (W-01 bis W-04) |
 | v0.4 | Fahrzeuge | Masse/Schwerpunkt, Reifengrip und prozedurale Biegung; Kontakt-/Impulstests und Budgetmessungen (V-01/V-02) |
 | v0.5 | Zerstörbare Objekte und Hitze | Bäume, Gegenstände, Feuer und Trümmerbudgets; keine Terrain-/Gebäudezerstörung (D-01 bis D-04); A-003 vor dauerhafter Schadenserhaltung entscheiden |

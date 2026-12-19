@@ -32,14 +32,13 @@
         "type": "Project",
         "dependencies": {
           "BepuPhysics": "[2.4.0, 2.4.0]",
-          "Strata.Core": "[0.1.0, )"
+          "Strata.Core": "[0.2.0, )"
         }
       },
       "strata.rendering": {
         "type": "Project",
         "dependencies": {
-          "MonoGame.Framework.Native": "[3.8.6.1, 3.8.6.1]",
-          "Strata.Core": "[0.1.0, )"
+          "MonoGame.Framework.Native": "[3.8.6.1, 3.8.6.1]"
         }
       },
       "BepuPhysics": {
