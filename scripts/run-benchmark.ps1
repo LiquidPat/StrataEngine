@@ -3,7 +3,8 @@ param(
     [ValidateRange(1, 120)][int]$Warmup = 10,
     [ValidateRange(1, 600)][int]$Seconds = 60,
     [string]$Output = "benchmarks",
-    [ValidateSet('fixed', 'sweep')][string]$Camera = 'fixed'
+    [ValidateSet('fixed', 'sweep')][string]$Camera = 'fixed',
+    [ValidateSet('boxes', 'world')][string]$Scene = 'boxes'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -33,14 +34,19 @@ try {
         commit = $commit
         worktree = $worktree
         sdk = $sdk
-        cameraMode = $Camera
+        scene = $Scene
+        cameraMode = if ($Scene -eq 'world') { 'world-route' } else { $Camera }
         os = $os | Select-Object Caption, Version, BuildNumber
         cpu = @(Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors)
         graphics = @(Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion, PNPDeviceID)
         ramBytes = (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory
         powerPlan = $powerPlan
     } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 -Path (Join-Path $runDirectory 'environment.json')
-    dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --benchmark $runDirectory --bodies $Bodies --warmup $Warmup --seconds $Seconds --camera $Camera
+    if ($Scene -eq 'world') {
+        dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --world default --benchmark $runDirectory --warmup $Warmup --seconds $Seconds
+    } else {
+        dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --benchmark $runDirectory --bodies $Bodies --warmup $Warmup --seconds $Seconds --camera $Camera
+    }
     if ($LASTEXITCODE -ne 0) { throw "Sandbox benchmark failed ($LASTEXITCODE)." }
     if (@(Get-ChildItem -Path $runDirectory -Filter '*.csv').Count -ne 1 -or
         @(Get-ChildItem -Path $runDirectory -Filter '*.json').Count -ne 2) { throw 'Benchmark output incomplete.' }

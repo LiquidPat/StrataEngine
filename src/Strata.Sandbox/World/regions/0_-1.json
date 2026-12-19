@@ -1,0 +1,71 @@
+{
+  "name": "North observation deck",
+  "floorColor": "#657b87",
+  "statics": [
+    {
+      "position": [
+        16,
+        1.25,
+        8
+      ],
+      "size": [
+        12,
+        2.5,
+        8
+      ],
+      "color": "#a6b0b3"
+    },
+    {
+      "position": [
+        16,
+        2.65,
+        8
+      ],
+      "size": [
+        13,
+        0.3,
+        9
+      ],
+      "color": "#d2d7d0"
+    },
+    {
+      "position": [
+        5,
+        1,
+        24
+      ],
+      "size": [
+        4,
+        2,
+        4
+      ],
+      "color": "#a6b0b3"
+    },
+    {
+      "position": [
+        27,
+        1,
+        24
+      ],
+      "size": [
+        4,
+        2,
+        4
+      ],
+      "color": "#a6b0b3"
+    },
+    {
+      "position": [
+        16,
+        0.1,
+        16
+      ],
+      "size": [
+        3,
+        0.2,
+        32
+      ],
+      "color": "#adbcc1"
+    }
+  ]
+}

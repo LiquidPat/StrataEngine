@@ -66,7 +66,7 @@ internal sealed class SandboxGame : Game
         IsMouseVisible = true;
         Content.RootDirectory = "Content";
         Window.AllowUserResizing = options.BenchmarkDirectory is null;
-        Window.Title = "Strata Engine v0.2 | WindowsDX12";
+        Window.Title = "Strata Engine v0.3 | WindowsDX12";
         scene = new DropScene(options.Bodies);
         snapshots = new BoxSnapshot[options.Bodies];
         renderBoxes = new RenderBox[options.Bodies + 1];
@@ -192,7 +192,7 @@ internal sealed class SandboxGame : Game
         recorder!.Add(new FrameSample(elapsed.TotalMilliseconds, updateMs, simulationMs, drawMs, steps,
             clock.CompletedSteps, clock.PendingSeconds * 1000,
             clock.OverloadedUpdates, boxCount, awake, scene.Physics.StaticBodyCount,
-            scene.Physics.ShapeCount, scene.ResetCount - resetsAtStart, camera.Zoom, camera.Yaw, camera.Pitch));
+            scene.Physics.ShapeCount, scene.ResetCount - resetsAtStart, camera.Zoom, camera.Yaw, camera.Pitch, WindowActive: IsActive));
         if (Stopwatch.GetElapsedTime(measurementStart, now).TotalSeconds < options.DurationSeconds)
             return true;
         recorder.WriteReport(renderer!, parameters.BackBufferWidth, parameters.BackBufferHeight, parameters.PresentationInterval.ToString());

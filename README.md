@@ -2,7 +2,7 @@
 
 Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine mit stilisierter Pixel-Art-Darstellung**. Sie verbindet eine von Hand gestaltete, erweiterbare große Welt mit Physik, prozeduralen Fahrzeugverformungen und zerstörbaren Bäumen und Objekten. Rendering, Simulation, Editor und anwendungsspezifische Logik bleiben getrennt.
 
-**Stand: 19. Dezember 2026 — v0.2 abgenommen.** Renderer mit eigenem HLSL-Pfad und pixelstabile Kamera mit weitem Zoom, zuschaltbarer Drehung und Neigung sind implementiert. Der Windows-11-Release-Build, 25 Logiktests, DX12-Grafikprüfung, Sandbox-Kontrolltest und die grafischen 100-Boxen-Basisläufe sind nachgewiesen.
+**Stand: 19. Dezember 2026 — v0.3 in Abnahme.** Das neue Weltmodul verwaltet handgestaltete Regionen, Streaming, räumliche Objektverwaltung und unabhängige volle/reduzierte Simulation. Der Windows-11-Release-Build, 36 Logiktests, DX12-Welt- und Kameraprüfungen sowie CPU-Basislauf sind erfolgreich. Grafische 100-Boxen-Weltbenchmarkläufe folgen.
 
 ## Plattform und Technologie
 
@@ -60,13 +60,42 @@ dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-re
 
 Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow für v0.2](https://github.com/LiquidPat/StrataEngine/actions/runs/50542711418) hat Restore, Build, XNB-/MGFX-Format, Logiktests und CPU-Basislauf erfolgreich geprüft. Die Prüfergebnisse stehen in [PROGRESS.md](docs/PROGRESS.md).
 
-Für isolierte Core-, Physik- und Kameraprüfungen gibt es folgenden grafikunabhängigen Befehl. Die Tests laufen unter Windows ohne Engine-Fenster und verwenden die originale Physikbibliothek und MonoGame-Mathematik.
+Für isolierte Core-, Physik-, Welt- und Kameraprüfungen gibt es folgenden grafikunabhängigen Befehl. Die Tests laufen unter Windows ohne Engine-Fenster und verwenden die originale Physikbibliothek und MonoGame-Mathematik.
 
 ```powershell
 dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release
 ```
 
-### Start und Bedienung
+### Welt-Sandbox (v0.3)
+
+```powershell
+dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --world
+```
+
+Die authored Demo enthält acht Regionen mit statischen Boxgeometrien und 100 dynamischen Boxen. Der Kameraausschnitt bestimmt die grafisch residenten Regionen. Der Simulationsfokus bestimmt unabhängig davon, welche Körper in der 3 × 3-Nachbarschaft mit 60 Hz vollständiger Bepu-Physik laufen. Entfernte wache Boxen werden in 10-Hz-Intervallen analytisch bewegt, entfernte schlafende Objekte behalten ihren Zustand. Detailkontakte mit Hindernissen und Boxen stehen im vollen Modell zur Verfügung. Die Kamera kann den Fokus verlassen, ohne die Simulation anzuhalten. Der Fenstertitel meldet Kamera- und Fokusregion, Tick, Aktivitäts- und Sichtbarkeitszahlen.
+
+| Eingabe | Funktion in der Welt-Sandbox |
+| --- | --- |
+| W / A / S / D | Kamerapan auf der horizontalen Weltebene |
+| F | Vollsimulationsfokus auf aktuelle Kameraregion setzen |
+| Tab | Nächste authored Region mit Kamera und Fokus besuchen |
+| Pos1 / Home | Kamera am Simulationsfokus zentrieren |
+| R | Welt mit den authored Startzuständen zurücksetzen |
+| Q / E und Pfeile | Optionale Drehung / Neigung wie in der Boxenszene |
+| Mausrad oder + / − | Zoom 0,125–8 |
+| Leertaste / N / Esc | Pause, Einzelschritt, Beenden |
+
+Die Inhalte liegen unter [World](src/Strata.Sandbox/World). Jede `regions/<x>_<z>.json` definiert Name, Bodenfarbe (`#RRGGBB`) und ein `statics`-Array (Position, Größe, Farbe). Die lokalen X/Z-Koordinaten nehmen Werte von 0 bis 32 an, statische Boxen liegen vollständig in ihrer Region und oberhalb der Bodenebene. Einträge in `objects.json` benötigen eine eindeutige ID, `regionX`, `regionZ`, lokale Position und Farbe. `velocity` ist optional. Ein individueller authored Ordner kann über `--world <Verzeichnis>` geöffnet werden. Neue Regionsdateien werden beim nächsten Start automatisch indexiert. Die weit entfernte Region (312,312) testet lokale Ursprünge um 10.000 Welteinheiten. Die Datei enthält keine flächendeckende 10 × 10 km Welt.
+
+```powershell
+dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --verify-world benchmarks/world-check
+dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --world-baseline benchmarks/world-cpu
+.\scripts\run-benchmark.ps1 -Scene world -Warmup 10 -Seconds 60 -Output benchmarks/world
+```
+
+Der GPU-Welttest prüft normale Weltbedienung über die gepufferten Handler, gleiche Objektzustände bei sichtbarer und entfernter Kamera, getrennte Residency, Rückkehr zur vorherigen Region und identische GPU-Pixel beim Wechsel des lokalen Ursprungs am entfernten Prüfort. Er exportiert sieben Bilder der authored Testwelt. Der CPU-Basislauf verwendet denselben festen Spiel-Fokuswechsel und dieselben geskripteten Ereignisse wie der Weltbenchmark. CSV/JSON enthalten die Regions-, Aktivitäts-, Zustandsübergangs- und Streamingzahlen sowie Zeitmessungen. Die Weltbenchmark-Kamera wird unabhängig von der Simulation bewegt. Die Legacy-Boxenszene bleibt als Vergleichsbenchmark verfügbar.
+
+### Start und Bedienung der Boxen-Testszene
 
 ```powershell
 dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build

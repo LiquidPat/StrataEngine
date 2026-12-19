@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 2026-12-19. Der Dokumentationsstart sowie v0.1 und v0.2 einschließlich Windows-11-/GPU-Abnahme sind abgeschlossen. Diese Phasen beruhen auf den zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar.
+Stand: 2026-12-19. Der Dokumentationsstart sowie v0.1 und v0.2 einschließlich Windows-11-/GPU-Abnahme sind abgeschlossen. v0.3 ist in Abnahme. Diese Phasen beruhen auf den zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar.
 
 ## v0.1 — Technische Grundlage und verifizierte Testszene
 
@@ -48,13 +48,24 @@ Auf einem Arbeitsrechner ohne Windows/GPU können Dokumentation, Projektstruktur
 - Bei unverändertem Zoom und Blickwinkel Subpixelverschiebung stabil und Verschiebung um einen internen Pixel exakt prüfen. Nah-, Fern-, Dreh- und Neigungsansichten per GPU-Readback und visueller Prüfung belegen.
 - Regressionstests für die bestehende Zeitsteuerung und Physik ausführen. Den 100-Boxen-Basisbenchmark mit festem Blick und wiederholbarer Kamerafahrt aktualisieren und auf Windows 11 messen. Die Ergebnisse und Arbeitsparameter dokumentieren.
 
+## v0.3 — Welt und Simulationszustand (W-01 bis W-04)
+
+**Ziel:** Datengetriebene handgebaute Regionen einer zusammenhängenden 3D-Welt. Die Kamera kann unabhängig vom autoritativen Weltzustand navigieren.
+
+### Umfang und Abnahme
+
+- Ein eigenes Weltmodul muss Regionskoordinaten, authored Geometrie, räumliche Abfragen und stabile Objekt-IDs verwalten. Eine zusätzliche Region wird aus einer Datendatei ohne Änderung der Engine-Logik geladen. Fehlgeschlagene Ladevorgänge lassen die bestehende Residency intakt.
+- Sichtbare Regionen werden anhand der Kamera nachgeladen und freigegeben. Volle Physik verwendet ein begrenztes Gebiet um einen unabhängig festgelegten Simulationsfokus. Bewegte Objekte wechseln über Regionsgrenzen und beim Wechsel der Simulationsrelevanz konsistent zwischen voller, reduzierter und schlafender Simulation.
+- Ein kontrolliertes Ereignis mit sichtbarer und abgewandter Kamera ausführen und Zustände vergleichen. Reduzierte isolierte Fallbewegung gegen volle Physik prüfen. Wiederholte Hin- und Rückwechsel, IDs, Körper-/Shape-Zahlen, Positions-/Geschwindigkeitszustand und begrenzte Nachholarbeit testen.
+- Regionale lokale Koordinaten und Pixelstabilität am entfernt gelegenen Referenzpunkt um 10.000 Welteinheiten prüfen. A-001 bleibt als nicht bestätigte Planungsgröße erhalten.
+- Einen Windows-11-DX12-Prototyp mit handgebauten Testregionen zeigen und die bisherigen Renderer-/Kamera-/Physikprüfungen wiederholen. Einen CPU-Basislauf und reproduzierbare grafische 100-Boxen-Weltläufe mit Streaming, Fokuswechseln und Aktivitäts-/Regionszählern messen. Ergebnisse und Arbeitsparameter dokumentieren.
+
 ## Spätere Meilensteine
 
 Die Reihenfolge ist ein Planungsvorschlag. Jeder Schritt aktualisiert Benchmark und Regressionstests; Performancearbeit beginnt nicht erst am Ende.
 
 | Version | Schwerpunkt | Abnahmerichtung |
 | --- | --- | --- |
-| v0.3 | Welt und Simulationszustand | Handgebaute Regionen, räumliche Verwaltung, Streaming, Offscreen-/reduzierte Simulation; kontrollierte Zustandsübergänge (W-01 bis W-04) |
 | v0.4 | Fahrzeuge | Masse/Schwerpunkt, Reifengrip und prozedurale Biegung; Kontakt-/Impulstests und Budgetmessungen (V-01/V-02) |
 | v0.5 | Zerstörbare Objekte und Hitze | Bäume, Gegenstände, Feuer und Trümmerbudgets; keine Terrain-/Gebäudezerstörung (D-01 bis D-04); A-003 vor dauerhafter Schadenserhaltung entscheiden |
 | v0.6 | Umwelt | Dynamisches Wetter, Jahreszeiten, Tag/Nacht; mit Offscreen-Zustand und Material-/Fahrzeugregeln verbinden (E-01/E-02) |

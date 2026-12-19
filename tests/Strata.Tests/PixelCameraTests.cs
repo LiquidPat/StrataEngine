@@ -7,6 +7,18 @@ namespace Strata.Tests;
 public sealed class PixelCameraTests
 {
     [Fact]
+    public void RebasedWorldCameraProjectsTheSameDistantPoint()
+    {
+        var camera = new PixelCamera();
+        camera.SetZoom(8);
+        camera.SetTarget(new Vector3(12.375f, 1.8f, 12.625f));
+        Vector3 point = new(12.5f, 1.5f, 12.5f);
+        Vector3 first = Vector3.Transform(point, camera.GetViewProjection(9984, 9984));
+        camera.SetTarget(camera.Target + new Vector3(32, 0, 0));
+        Vector3 second = Vector3.Transform(point + new Vector3(32, 0, 0), camera.GetViewProjection(9952, 9984));
+        Assert.InRange(Vector3.Distance(first, second), 0, 0.00002f);
+    }
+    [Fact]
     public void ConfigurableLimitsAreEnforcedAndInvalidInputsRejected()
     {
         var camera = new PixelCamera(new CameraSettings(0.25f, 4, 15, 60));

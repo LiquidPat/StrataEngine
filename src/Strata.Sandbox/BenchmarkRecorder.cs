@@ -4,12 +4,16 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using Strata.Core;
 using Strata.Rendering;
+using Strata.World;
 
 namespace Strata.Sandbox;
 
 internal readonly record struct FrameSample(double FrameMs, double UpdateMs, double SimulationMs, double DrawMs,
     int Steps, long CompletedSteps, double PendingMs, long OverloadedUpdates, int Boxes, int Awake, int StaticBodies,
-    int Shapes, int Resets, float Zoom, float Yaw, float Pitch);
+    int Shapes, int Resets, float Zoom, float Yaw, float Pitch, WorldFrameSample World = default, bool WindowActive = true);
+
+internal readonly record struct WorldFrameSample(WorldStatistics Statistics, int RenderRegions, int VisibleObjects,
+    long RenderLoads, long RenderUnloads, double ViewMs, double FocusMs, RegionId Focus, RegionId View);
 
 internal sealed class BenchmarkRecorder
 {
@@ -57,18 +61,21 @@ internal sealed class BenchmarkRecorder
         string summaryPath = Path.Combine(directory, $"{runId}.json");
         using (var csv = new StreamWriter(csvPath))
         {
-            csv.WriteLine("frame,frame_ms,update_ms,simulation_ms,draw_ms,steps,completed_steps,pending_ms,overloaded_updates,boxes,awake,sleeping,static_bodies,shapes,resets,camera_zoom,camera_yaw,camera_pitch");
+            csv.WriteLine("frame,frame_ms,update_ms,simulation_ms,draw_ms,steps,completed_steps,pending_ms,overloaded_updates,boxes,awake,sleeping,static_bodies,shapes,resets,camera_zoom,camera_yaw,camera_pitch,window_active,full_bodies,active_objects,reduced_objects,physics_regions,render_regions,visible_objects,focus_changes,body_transitions,region_crossings,reduced_updates,max_reduced_per_tick,physics_loads,physics_unloads,render_loads,render_unloads,view_ms,focus_ms,focus_x,focus_z,view_x,view_z");
             for (int i = 0; i < samples.Count; i++)
             {
                 var s = samples[i];
+                var w = s.World;
+                var stats = w.Statistics;
                 csv.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"{i + 1},{s.FrameMs:F6},{s.UpdateMs:F6},{s.SimulationMs:F6},{s.DrawMs:F6},{s.Steps},{s.CompletedSteps},{s.PendingMs:F6},{s.OverloadedUpdates},{s.Boxes},{s.Awake},{s.Boxes - s.Awake},{s.StaticBodies},{s.Shapes},{s.Resets},{s.Zoom:F6},{s.Yaw:F6},{s.Pitch:F6}"));
+                    $"{i + 1},{s.FrameMs:F6},{s.UpdateMs:F6},{s.SimulationMs:F6},{s.DrawMs:F6},{s.Steps},{s.CompletedSteps},{s.PendingMs:F6},{s.OverloadedUpdates},{s.Boxes},{s.Awake},{s.Boxes - s.Awake},{s.StaticBodies},{s.Shapes},{s.Resets},{s.Zoom:F6},{s.Yaw:F6},{s.Pitch:F6},{(s.WindowActive ? 1 : 0)},{stats.FullBodies},{stats.Active},{stats.Reduced},{stats.PhysicsRegions},{w.RenderRegions},{w.VisibleObjects},{stats.FocusChanges},{stats.BodyTransitions},{stats.RegionCrossings},{stats.ReducedUpdates},{stats.MaximumReducedUpdatesPerTick},{stats.RegionLoads},{stats.RegionUnloads},{w.RenderLoads},{w.RenderUnloads},{w.ViewMs:F6},{w.FocusMs:F6},{w.Focus.X},{w.Focus.Z},{w.View.X},{w.View.Z}"));
             }
         }
         var report = new
         {
-            scenario = "v0.2 simple box drops; fixed layout resets every 300 simulation ticks",
-            cameraMode = options.CameraSweep ? "sweep" : "fixed",
+            scenario = options.WorldDirectory is null ? "v0.3 legacy box drops; fixed layout resets every 300 simulation ticks" :
+                "v0.3 authored regions; independent simulation focus/camera route and periodic vertical velocity events",
+            cameraMode = options.WorldDirectory is not null ? "world-route" : options.CameraSweep ? "sweep" : "fixed",
             camera = new { minZoom = samples.Min(s => s.Zoom), maxZoom = samples.Max(s => s.Zoom),
                 minPitch = samples.Min(s => s.Pitch), maxPitch = samples.Max(s => s.Pitch),
                 minYaw = samples.Min(s => s.Yaw), maxYaw = samples.Max(s => s.Yaw) },
@@ -112,12 +119,39 @@ internal sealed class BenchmarkRecorder
             sceneResets = samples[^1].Resets,
             minBoxes = samples.Min(s => s.Boxes),
             maxBoxes = samples.Max(s => s.Boxes),
+            inactiveFrames = samples.Count(s => !s.WindowActive),
+            world = options.WorldDirectory is null ? null : new
+            {
+                minFullBodies = samples.Min(s => s.World.Statistics.FullBodies),
+                maxFullBodies = samples.Max(s => s.World.Statistics.FullBodies),
+                maxActive = samples.Max(s => s.World.Statistics.Active),
+                maxReduced = samples.Max(s => s.World.Statistics.Reduced),
+                maxSleeping = samples.Max(s => s.World.Statistics.Sleeping),
+                maxPhysicsRegions = samples.Max(s => s.World.Statistics.PhysicsRegions),
+                maxRenderRegions = samples.Max(s => s.World.RenderRegions),
+                minVisible = samples.Min(s => s.World.VisibleObjects),
+                maxVisible = samples.Max(s => s.World.VisibleObjects),
+                focusChanges = samples[^1].World.Statistics.FocusChanges,
+                bodyTransitions = samples[^1].World.Statistics.BodyTransitions,
+                regionCrossings = samples[^1].World.Statistics.RegionCrossings,
+                reducedUpdates = samples[^1].World.Statistics.ReducedUpdates,
+                maxReducedPerTick = samples[^1].World.Statistics.MaximumReducedUpdatesPerTick,
+                physicsLoads = samples[^1].World.Statistics.RegionLoads,
+                physicsUnloads = samples[^1].World.Statistics.RegionUnloads,
+                renderLoads = samples[^1].World.RenderLoads,
+                renderUnloads = samples[^1].World.RenderUnloads,
+                meanViewMs = samples.Average(s => s.World.ViewMs),
+                maxViewMs = samples.Max(s => s.World.ViewMs),
+                maxFocusMs = samples.Max(s => s.World.FocusMs)
+            },
             allocatedBytes,
             gcCollectionsByGeneration = collections,
             peakWorkingSetBytes,
             gpuTimeMs = (double?)null,
             notes = "CPU-side wall times; Draw excludes Present. Frame interval includes Present and scheduling. " +
-                    "Update includes simulation and snapshots. Simulation includes scripted resets. Allocation includes recorder. " +
+                    (options.WorldDirectory is null ? "Update includes simulation and snapshots. Simulation includes scripted resets. " :
+                        "Update includes simulation and view preparation. Simulation includes focus changes, loading and scripted events. ") +
+                    "Allocation includes recorder. " +
                     "GPU timestamps unavailable. No mixed-object performance acceptance."
         };
         File.WriteAllText(summaryPath, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));

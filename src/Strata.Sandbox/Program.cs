@@ -8,7 +8,8 @@ internal static class Program
         if (args is ["--help"])
         {
             Console.WriteLine("Strata Sandbox [--bodies 1..100] [--benchmark <directory> --warmup <seconds> --seconds <seconds> --camera fixed|sweep]\n" +
-                              "Strata Sandbox --verify-renderer\nStrata Sandbox --verify-camera <directory>\nStrata Sandbox --verify-controls\nStrata Sandbox --physics-baseline <directory>");
+                              "Strata Sandbox --world [default|<world directory>] [--benchmark <directory> --warmup <seconds> --seconds <seconds>]\n" +
+                              "Strata Sandbox --verify-renderer\nStrata Sandbox --verify-camera <directory>\nStrata Sandbox --verify-controls\nStrata Sandbox --verify-world <directory>\nStrata Sandbox --physics-baseline <directory>\nStrata Sandbox --world-baseline <directory>");
             return 0;
         }
         try
@@ -20,11 +21,23 @@ internal static class Program
                 PhysicsBaseline.Run(Path.GetFullPath(directory));
                 return 0;
             }
+            if (args is ["--world-baseline", var worldDirectory])
+            {
+                WorldBaseline.Run(Path.GetFullPath(worldDirectory));
+                return 0;
+            }
             var options = SandboxOptions.Parse(args);
 #if DEBUG
             if (options.BenchmarkDirectory is not null)
                 throw new InvalidOperationException("Run the benchmark using a Release build.");
 #endif
+            if (options.WorldDirectory is not null)
+            {
+                using var world = new WorldGame(options);
+                world.Run();
+                if (!world.Completed) throw new InvalidOperationException("Requested world diagnostic did not finish.");
+                return 0;
+            }
             using var sandbox = new SandboxGame(options);
             sandbox.Run();
             if (!sandbox.Completed)

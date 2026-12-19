@@ -1,13 +1,14 @@
 # Technische Architektur
 
-Stand: 2026-12-19. Grundgerüst v0.1 sowie Renderer und Kamera v0.2 abgenommen. Nachfolgende Architektur der späteren Systeme als Entwurf. Die Modulnamen beschreiben Verantwortlichkeiten; es sollen nur die im aktuellen Meilenstein benötigten Projekte entstehen. ECS-Bibliothek, Job-System, Editor-Toolkit und Mod-Sprache sind nicht ausgewählt.
+Stand: 2026-12-19. Grundgerüst v0.1 sowie Renderer und Kamera v0.2 abgenommen. Welt und Simulationszustand v0.3 implementiert und in Abnahme. Nachfolgende Architektur der späteren Systeme als Entwurf. Die Modulnamen beschreiben Verantwortlichkeiten. Es sollen nur die im aktuellen Meilenstein benötigten Projekte entstehen. ECS-Bibliothek, Job-System, Editor-Toolkit und Mod-Sprache sind nicht ausgewählt.
 
-## Implementierte Modulgrenzen in v0.2
+## Implementierte Modulgrenzen in v0.3
 
 - `Strata.Core` enthält die Festzeitsteuerung, unveränderliche Pose-Snapshots und Framezeitstatistik. Es benötigt keine Engine-Bibliothek.
 - `Strata.Physics` referenziert Core und besitzt Bepu-Simulation, Shapes, Körper und Speicherpool; öffentliche Zustandsdaten verwenden `System.Numerics`.
+- `Strata.World` referenziert Physics. `WorldCatalog` indexiert authored Regionsdateien und stabile Objektdefinitionen, `RegionStream` hält eine räumlich bestimmte Residency. `WorldSimulation` besitzt den Weltzustand, den räumlichen Objektindex und die unabhängig von der Kamera definierte volle/reduzierte Simulation. `BoxMotion` überträgt vollständige Pose, Linear-/Angularbewegung und Schlafzustand zwischen lokalen Physikursprüngen.
 - `Strata.Rendering` referenziert MonoGame Native. `PixelRenderer` zeichnet `RenderBox`-Instanzen (Weltmatrix und Tint) mit einer übergebenen View-Projection-Matrix in das 3D-Render-Target, danach erfolgt die Pixel-Ausgabe. `PixelCamera` verwaltet Projektion, Ziel, Zoom, Drehung, Neigung und Pixelraster. Die native DX12-Prüfung bleibt Teil des Renderers.
-- `Strata.Sandbox` ist der WindowsDX12-Host. Er besitzt Testszene, Eingabe, HLSL-Content-Build, Runtime-Paket, Festzeit-Aufruf und Benchmark. Der Host wandelt Physik-Snapshots und Boden in Renderinstanzen um. `Strata.Tests` prüft Core, Physik und die Kameramathematik ohne GPU. Spätere Module entstehen in ihren Meilensteinen.
+- `Strata.Sandbox` ist der WindowsDX12-Host. Er besitzt Testszene, Eingabe, HLSL-Content-Build, Runtime-Paket, Festzeit-Aufruf und Benchmark. `WorldView` lädt sichtbare Regionengeometrie und übersetzt Welt-Snapshots in lokale Renderinstanzen. Die bisherige Boxenszene bleibt als Vergleichsszenario. `Strata.Tests` prüft Core, Physik, Kameramathematik und Welt ohne GPU.
 
 Der aktuelle Host verwendet die reale verstrichene Zeit der monotonen `Stopwatch`. Der Core führt maximal acht feste Schritte pro Update aus und erhält den verbleibenden Rückstand. Die Physikzustände werden nach dem Update als Snapshots übernommen und in Geometrieinstanzen für das Zeichnen umgewandelt. Im Basislauf werden Reset-Kosten mitgemessen. Die Kamerafahrt des Sweep-Benchmarks liest den abgeschlossenen Simulationstick und ändert ausschließlich die Kamera. Die überprüften Ergebnisse stehen in [PROGRESS.md](PROGRESS.md).
 
@@ -59,6 +60,12 @@ Zum Abschluss von v0.1 wurden unter Windows 11 folgende Punkte geprüft:
 Bei einem späteren echten Kompatibilitätsproblem: Versionen, Fehler und reproduzierbaren Versuch festhalten, Backend-Entscheidung an den Nutzer geben, unabhängige Core-Arbeiten fortsetzen. Die konkreten Grafikprüfergebnisse stehen in [PROGRESS.md](PROGRESS.md).
 
 ## Welt, Koordinaten und Offscreen-Zustand
+
+In v0.3 verwaltet der Weltkatalog eine 32er-XZ-Regionsstruktur mit einzelnen JSON-Dateien sowie ein Manifest dynamischer Objekte. Der Katalog liest Geometrie beim Erreichen einer Region. Dabei werden nur die für den Kamerafrustum beziehungsweise die Physiknachbarschaft benötigten Regionendaten resident gehalten. Der Weltzustand lebt unabhängig davon im `WorldSimulation`-Objektindex. Ein Regioneneintrag kann entladen und wieder aus der Autorenquelle aufgebaut werden, während dynamische Objekte dieselbe ID und denselben fortlaufenden Zustand behalten.
+
+Die Vollsimulation läuft mit einem lokalen Bepu-Ursprung um den Simulationsfokus (maximal neun Autorenregionen). Der Renderer arbeitet relativ zur Region des Kameraziels und projiziert mit global verankertem Pixelraster. Die horizontalen Weltkoordinaten sind `double`, damit beim Übergang zwischen lokalen `float`-Koordinaten keine unnötigen Präzisionsverluste entstehen. Ein Körper, der innerhalb des aktiven Gebiets eine Zellgrenze überquert, bleibt physisch bestehen. Beim Verlassen des aktiven Gebiets wird seine Bewegung ins Weltmodell übernommen. Bei erneutem Eintritt oder Fokuswechsel wird der Körper mit aktuellem Weltzustand lokal erstellt.
+
+Reduzierte wache Boxen werden bei festen 60-Hz-Weltticks in sechs ID-Buckets aufgeteilt und pro Objekt mit 10 Hz analytisch fortgeschrieben. Zum Übergang in die Vollsimulation müssen höchstens sechs Ticks berücksichtigt werden. Schlafende entfernte Körper werden nicht laufend verarbeitet. Die reduzierte Bodenannäherung ersetzt detaillierte Kontakte mit Boxen und Hindernissen in diesem Gebiet. Das Vollmodell verwendet die ursprünglichen authored statischen Collider. Aktive Simulationsrelevanz wird in der Sandbox ausdrücklich mit F beziehungsweise Tab gesetzt und ist unabhängig von Kamerapan, Rotation und Zoom. Weitere Arbeitsparameter und Grenzen in D-020 bis D-023.
 
 Stabile Objekt-IDs verbinden Autorendaten, Simulationszustände und spätere Speicherstände. Räumliche Zellen/Regionen dienen Laden, Suchen und Aktivierung. Zellgröße, Koordinatengenauigkeit und ein möglicher lokaler Ursprung sind vor der großen Welt zu messen; die Annahme 10 × 10 km legt noch kein Verfahren fest.
 

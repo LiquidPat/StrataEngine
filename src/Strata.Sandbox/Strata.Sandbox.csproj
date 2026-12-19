@@ -13,10 +13,12 @@
     <ProjectReference Include="../Strata.Core/Strata.Core.csproj" />
     <ProjectReference Include="../Strata.Physics/Strata.Physics.csproj" />
     <ProjectReference Include="../Strata.Rendering/Strata.Rendering.csproj" />
+    <ProjectReference Include="../Strata.World/Strata.World.csproj" />
     <PackageReference Include="MonoGame.Framework.Native" />
     <PackageReference Include="MonoGame.Runtime.Windows.DX12" />
     <PackageReference Include="MonoGame.Content.Builder.Task" PrivateAssets="all" />
     <MonoGameContentReference Include="Content/Content.mgcb" />
+    <None Update="World/**/*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="RequireWindows" BeforeTargets="PrepareForBuild" Condition="'$(OS)' != 'Windows_NT'">
     <Error Text="The Strata Sandbox and DX12 content must be built on Windows." />

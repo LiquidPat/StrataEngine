@@ -1,0 +1,97 @@
+{
+  "name": "Central test plaza",
+  "floorColor": "#777b76",
+  "statics": [
+    {
+      "position": [
+        5,
+        2,
+        5
+      ],
+      "size": [
+        6,
+        4,
+        6
+      ],
+      "color": "#a3aba8"
+    },
+    {
+      "position": [
+        5,
+        4.35,
+        5
+      ],
+      "size": [
+        7,
+        0.7,
+        7
+      ],
+      "color": "#d4c6a9"
+    },
+    {
+      "position": [
+        27,
+        2,
+        5
+      ],
+      "size": [
+        3,
+        4,
+        3
+      ],
+      "color": "#b0a698"
+    },
+    {
+      "position": [
+        27,
+        2,
+        27
+      ],
+      "size": [
+        3,
+        4,
+        3
+      ],
+      "color": "#b0a698"
+    },
+    {
+      "position": [
+        5,
+        2,
+        27
+      ],
+      "size": [
+        3,
+        4,
+        3
+      ],
+      "color": "#b0a698"
+    },
+    {
+      "position": [
+        16,
+        0.1,
+        16
+      ],
+      "size": [
+        32,
+        0.2,
+        3
+      ],
+      "color": "#bebbb1"
+    },
+    {
+      "position": [
+        16,
+        0.1,
+        16
+      ],
+      "size": [
+        3,
+        0.2,
+        32
+      ],
+      "color": "#bebbb1"
+    }
+  ]
+}

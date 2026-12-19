@@ -10,6 +10,25 @@ public sealed class BoxSimulationTests
     private static BoxSimulation CreateWorld() => new(new Vector3(24, 1, 24));
 
     [Fact]
+    public void FullMotionCanBeTransferredToAnotherLocalPhysicsOrigin()
+    {
+        using var source = CreateWorld();
+        using var destination = new BoxSimulation();
+        int id = source.AddBox(new BoxMotion(new Vector3(0, 5, 0), Quaternion.Identity,
+            new Vector3(2, 1, 0), new Vector3(0.5f, 1, 1.5f), true));
+        source.Step(1f / 60);
+        var state = source.GetMotion(id);
+        Vector3 offset = new(32, 0, -32);
+        int restoredId = destination.AddBox(state with { Position = state.Position + offset });
+        var restored = destination.GetMotion(restoredId);
+        Assert.Equal(state.Position + offset, restored.Position);
+        Assert.Equal(state.LinearVelocity, restored.LinearVelocity);
+        Assert.Equal(state.AngularVelocity, restored.AngularVelocity);
+        Assert.InRange(Math.Abs(Quaternion.Dot(state.Orientation, restored.Orientation)), 0.99999f, 1.00001f);
+        Assert.True(restored.Awake);
+    }
+
+    [Fact]
     public void FallingBoxesCollideWithFloorAndEachOther()
     {
         using var world = CreateWorld();

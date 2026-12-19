@@ -19,10 +19,10 @@ Stand: 2026-12-19. Die technische Grundlage v0.1 sowie Renderer und Kamera v0.2 
 | --- | --- | --- | --- |
 | R-01 | Fest, für v0.2 abgenommen | Echte 3D-Welt, stilisierte Pixel-Art-Ausgabe | Tiefentest und 3D-Überdeckung in Testszene, eigener HLSL-Effekt, kontrollierte Ausgabeauflösung und GPU-Pixelstabilität bei Kamerapan |
 | R-02 | Fest, für v0.2 abgenommen (Arbeitsparameter D-017) | Weiter Zoom, optionale Rotation/Neigung | Konfigurierbare Grenzen und unabhängige An/Aus-Modi; feste sowie nahe und weite Ansichten mit endlicher Projektion, korrekter Tiefenlage und geprüfter Bedienung |
-| W-01 | Fest | Große handgebaute, erweiterbare Welt | Weitere Autorenregion ohne Änderung der Engine-Logik laden; kein zufälliger Weltgenerator als Erfüllungsnachweis |
-| W-02 | Annahme A-001 | 10 × 10 km als Planungsszenario | Größen-/Präzisions- und Streamingtest erst nach Bestätigung; keine harte Weltgrenze daraus ableiten |
-| W-03 | Fest | Simulation außerhalb der Kamera | Gleiches kontrolliertes Ereignis mit sichtbarer und abgewandter Kamera ausführen; Zustandsvergleich mit dokumentierter Toleranz |
-| W-04 | Entwurfsfolge aus W-01/W-03 | Konsistenter Regionswechsel und begrenzte Simulationskosten | Aktive/reduzierte/schlafende Objekte wechseln ohne Duplikate, Verlust oder unkontrollierte Nachholspitzen |
+| W-01 | Fest, v0.3 implementiert | Große handgebaute, erweiterbare Welt | Weitere JSON-Autorenregion ohne Änderung der Engine-Logik laden, räumliche Abfrage und Streaming prüfen |
+| W-02 | Annahme A-001 | 10 × 10 km als Planungsszenario | v0.3-Präzisionstest bei globalen Koordinaten um 10.000 und lokalen Render-/Physikursprüngen. Vollständiges Größen-/Streaming-Szenario erst nach Bestätigung. |
+| W-03 | Fest, v0.3 funktional geprüft | Simulation außerhalb der Kamera | Gleiches kontrolliertes Ereignis mit sichtbarer und abgewandter Kamera ausführen und Weltzustände vergleichen. Reduzierte isolierte Boxbewegung gegen Bepu prüfen. |
+| W-04 | Entwurfsfolge aus W-01/W-03, v0.3 implementiert | Konsistenter Regionswechsel und begrenzte Simulationskosten | Aktive/reduzierte/schlafende Objekte wechseln mit stabiler ID und Pose. Wiederholte kontrollierte Fokuswechsel, Körperübergänge, Regionsabfragen und begrenzte analytische Nachholung prüfen. |
 | E-01 | Fest | Dynamisches Wetter | Zustandswechsel während der Laufzeit und konsistente Übergabe an Darstellung/Simulation |
 | E-02 | Fest | Jahreszeiten und Tag-Nacht-Wechsel | Beschleunigter Zeitlauf durch Zyklusgrenzen; Zustand auch ohne Kamerasicht konsistent |
 | S-01 | Technischer Entwurf | Fester Simulationstakt, vom Rendern getrennt | Gleiche geskriptete Eingabe bei unterschiedlichen Renderfrequenzen; begrenzte Abweichung und sichtbare Überlastdiagnose |

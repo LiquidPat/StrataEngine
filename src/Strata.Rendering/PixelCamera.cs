@@ -108,23 +108,25 @@ public sealed class PixelCamera
         SetTarget(Target + (screenRight * right + screenUp * up) * WorldUnitsPerPixel);
     }
 
-    public Matrix ViewProjection
+    public Matrix ViewProjection => GetViewProjection(0, 0);
+
+    /// <summary>Render relative to a horizontal world origin while keeping the pixel grid anchored globally.</summary>
+    public Matrix GetViewProjection(double originX, double originZ)
     {
-        get
-        {
-            var (right, up, backward) = GetAxes();
-            float pixel = WorldUnitsPerPixel;
-            // Snap the view-plane translation around a fixed world origin. The logical target retains subpixels.
-            float x = MathF.Round(Vector3.Dot(Target, right) / pixel) * pixel;
-            float y = MathF.Round(Vector3.Dot(Target, up) / pixel) * pixel;
-            float z = Vector3.Dot(Target, backward) + Distance;
-            var view = new Matrix(right.X, up.X, backward.X, 0,
-                right.Y, up.Y, backward.Y, 0, right.Z, up.Z, backward.Z, 0,
-                -x, -y, -z, 1);
-            float height = BaseVerticalSize / Zoom;
-            return view * Matrix.CreateOrthographic(height * PixelRenderer.InternalWidth / PixelRenderer.InternalHeight,
-                height, NearPlane, FarPlane);
-        }
+        if (!double.IsFinite(originX) || !double.IsFinite(originZ)) throw new ArgumentOutOfRangeException(nameof(originX));
+        var (right, up, backward) = GetAxes();
+        double pixel = WorldUnitsPerPixel;
+        double originRight = originX * right.X + originZ * right.Z;
+        double originUp = originX * up.X + originZ * up.Z;
+        float x = (float)(Math.Round((originRight + Vector3.Dot(Target, right)) / pixel) * pixel - originRight);
+        float y = (float)(Math.Round((originUp + Vector3.Dot(Target, up)) / pixel) * pixel - originUp);
+        float z = Vector3.Dot(Target, backward) + Distance;
+        var view = new Matrix(right.X, up.X, backward.X, 0,
+            right.Y, up.Y, backward.Y, 0, right.Z, up.Z, backward.Z, 0,
+            -x, -y, -z, 1);
+        float height = BaseVerticalSize / Zoom;
+        return view * Matrix.CreateOrthographic(height * PixelRenderer.InternalWidth / PixelRenderer.InternalHeight,
+            height, NearPlane, FarPlane);
     }
 
     private (Vector3 Right, Vector3 Up, Vector3 Backward) GetAxes()

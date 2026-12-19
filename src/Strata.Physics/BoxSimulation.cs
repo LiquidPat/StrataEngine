@@ -6,7 +6,7 @@ using Strata.Core;
 
 namespace Strata.Physics;
 
-/// <summary>Single-threaded rigid-body simulation of unit boxes on a static floor.</summary>
+/// <summary>Single-threaded rigid-body simulation of unit boxes and static box colliders.</summary>
 public sealed class BoxSimulation : IDisposable
 {
     private readonly BufferPool pool = new();
@@ -14,41 +14,83 @@ public sealed class BoxSimulation : IDisposable
     private readonly TypedIndex boxShape;
     private readonly BodyInertia boxInertia;
     private readonly Dictionary<int, BodyHandle> bodies = new();
+    private readonly Dictionary<Vector3, TypedIndex> staticShapes = new();
+    private int staticBodyCount;
     private int nextId;
     private bool disposed;
 
     public int BoxCount => bodies.Count;
-    public int StaticBodyCount => 1;
-    public int ShapeCount => 2; // Shared unit box shape and floor shape.
+    public int StaticBodyCount => staticBodyCount;
+    public int ShapeCount => 1 + staticShapes.Count;
 
-    public BoxSimulation(Vector3 floorSize)
+    public BoxSimulation()
     {
-        if (!float.IsFinite(floorSize.X) || !float.IsFinite(floorSize.Y) || !float.IsFinite(floorSize.Z)
-            || floorSize.X <= 0 || floorSize.Y <= 0 || floorSize.Z <= 0)
-            throw new ArgumentOutOfRangeException(nameof(floorSize));
-
         simulation = Simulation.Create(pool, new ContactCallbacks(), new GravityCallbacks(), new SolveDescription(8, 1));
         var box = new Box(1, 1, 1);
         boxShape = simulation.Shapes.Add(box);
         boxInertia = box.ComputeInertia(1f);
-        var floor = simulation.Shapes.Add(new Box(floorSize.X, floorSize.Y, floorSize.Z));
-        simulation.Statics.Add(new StaticDescription(new Vector3(0, -floorSize.Y / 2, 0), floor));
     }
 
-    public int AddBox(Vector3 position, Quaternion orientation, Vector3 velocity = default)
+    public BoxSimulation(Vector3 floorSize) : this()
+    {
+        try { AddStaticBox(new Vector3(0, -floorSize.Y / 2, 0), floorSize); }
+        catch { Dispose(); throw; }
+    }
+
+    public void AddStaticBox(Vector3 position, Vector3 size)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (!IsFinite(position) || !IsFinite(velocity))
+        if (!IsFinite(position) || !IsFinite(size) || size.X <= 0 || size.Y <= 0 || size.Z <= 0)
+            throw new ArgumentOutOfRangeException(nameof(size));
+        if (!staticShapes.TryGetValue(size, out var shape))
+        {
+            shape = simulation.Shapes.Add(new Box(size.X, size.Y, size.Z));
+            staticShapes.Add(size, shape);
+        }
+        simulation.Statics.Add(new StaticDescription(position, shape));
+        staticBodyCount++;
+    }
+
+    public int AddBox(Vector3 position, Quaternion orientation, Vector3 velocity = default) =>
+        AddBox(new BoxMotion(position, orientation, velocity, Vector3.Zero, true));
+
+    public int AddBox(BoxMotion motion)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!IsFinite(motion.Position) || !IsFinite(motion.LinearVelocity) || !IsFinite(motion.AngularVelocity))
             throw new ArgumentException("Box position and velocity must be finite.");
-        float lengthSquared = orientation.LengthSquared();
+        float lengthSquared = motion.Orientation.LengthSquared();
         if (!float.IsFinite(lengthSquared) || lengthSquared < 1e-8f)
-            throw new ArgumentOutOfRangeException(nameof(orientation));
-        orientation = Quaternion.Normalize(orientation);
+            throw new ArgumentOutOfRangeException(nameof(motion));
         int id = checked(nextId++);
-        var description = BodyDescription.CreateDynamic(new RigidPose(position, orientation), new BodyVelocity(velocity),
+        var description = BodyDescription.CreateDynamic(new RigidPose(motion.Position, Quaternion.Normalize(motion.Orientation)),
+            new BodyVelocity(motion.LinearVelocity, motion.AngularVelocity),
             boxInertia, new CollidableDescription(boxShape, 0.1f), new BodyActivityDescription(0.01f));
-        bodies.Add(id, simulation.Bodies.Add(description));
+        var handle = simulation.Bodies.Add(description);
+        bodies.Add(id, handle);
+        if (!motion.Awake)
+        {
+            var body = simulation.Bodies.GetBodyReference(handle);
+            body.Awake = false;
+        }
         return id;
+    }
+
+    public BoxMotion GetMotion(int id)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        var body = simulation.Bodies.GetBodyReference(bodies[id]);
+        return new BoxMotion(body.Pose.Position, body.Pose.Orientation, body.Velocity.Linear, body.Velocity.Angular, body.Awake);
+    }
+
+    public void SetLinearVelocity(int id, Vector3 velocity)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!IsFinite(velocity))
+            throw new ArgumentException("Velocity must be finite.", nameof(velocity));
+        var body = simulation.Bodies.GetBodyReference(bodies[id]);
+        body.Awake = true;
+        body.Velocity.Linear = velocity;
     }
 
     public bool RemoveBox(int id)
