@@ -95,6 +95,16 @@ Die kontrollierten Fahrzeugprüfungen protokollieren Radkräfte, Radlasten und K
 
 Die drei vollständig aktiven DX12-Fahrzeugmessungen ergaben auf Ryzen 9 5950X / Radeon RX 9070 XT 5.337–5.844 FPS, p95 0,295–0,345 ms bei 960 × 540 Ausgabe, 480 × 270 intern, je 10 s Aufwärmen und 60 s Messung. Je 20 aktiv simulierte Fahrzeuge, 287.920 Reifenabfragen und Kontakte, 1.992 Impulsschäden und 1.152 Shape-Aktualisierungen. Separat gemessene CPU-Ticks mit derselben Last im Mittel 0,358 ms (p99 0,985 ms). Alle Läufe einschließlich zeitweilig inaktiver Fenster sind dokumentiert. Die gemischte 100-Objekte-Gesamtlast folgt später.
 
+### Renderstil-Studie (Zwischenschritt v0.4.1)
+
+```powershell
+dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --style-study
+dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --verify-style benchmarks/style-study
+dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --style-budget benchmarks/style-budget
+```
+
+Auf Nutzerwunsch demonstriert eine eigene handarrangierte Wald- und Werkstattstudie die nächste grafische Ausbaustufe. Die Geometrie ist 3D; beide Renderpfade verwenden die gleiche orthografische Kamera, Renderauflösung und Point-Ausgabe. Der experimentelle Pfad berechnet gerichtet beleuchtete Oberflächen, ortsfeste Gras-/Laub-/Stein- und Pflastermaterialien und Schlagschatten über eine 1.024 × 1.024 Shadow Map. Die Szene verwendet eigene Meshes und die v0.4-Karosserie-/Radgeometrie. Leertaste vergleicht den klassischen und neuen Stil, `L` schaltet die Schatten, `Tab` wechselt zwischen Übersicht und Fahrzeug-Nahansicht, Pfeile drehen/neigen, W/A/S/D verschieben die Kamera, +/− zoomen, Pos1 setzt die Ansicht zurück. Die GPU-Probe exportiert sechs PNGs und testet Schatten, Materialwechsel und exakt reproduzierbare Pixel nach Kamerarückkehr. Der kurze Budgetlauf vergleicht beide Renderpfade an derselben statischen Szene.
+
 ### Welt-Sandbox (v0.3)
 
 ```powershell

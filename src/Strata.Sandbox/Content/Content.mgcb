@@ -9,3 +9,9 @@
 /processor:EffectProcessor
 /processorParam:DebugMode=Optimize
 /build:PixelScene.fx
+
+#begin PixelStyle.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Optimize
+/build:PixelStyle.fx

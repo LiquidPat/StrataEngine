@@ -54,6 +54,10 @@ jobs:
           $mgfx = [Text.Encoding]::ASCII.GetString($bytes).IndexOf('MGFX')
           if ($mgfx -lt 0 -or $bytes[$mgfx + 4] -ne 11 -or $bytes[$mgfx + 5] -ne 2) { throw 'Wrong MGFX shader format (expected DX12 profile 2).' }
           Write-Host 'Content header: XNBG, MGFX 11 profile 2 (DirectX12).'
+          $style = [IO.File]::ReadAllBytes((Resolve-Path "$output/Content/PixelStyle.xnb"))
+          $styleMgfx = [Text.Encoding]::ASCII.GetString($style).IndexOf('MGFX')
+          if ([Text.Encoding]::ASCII.GetString($style, 0, 4) -ne 'XNBG' -or $styleMgfx -lt 0 -or $style[$styleMgfx + 4] -ne 11 -or $style[$styleMgfx + 5] -ne 2) { throw 'Wrong style effect format.' }
+          Write-Host 'Style effect: XNBG, MGFX 11 profile 2 (DirectX12).'
       - name: Tests
         run: dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-restore --logger "trx;LogFileName=windows.trx"
       - name: Validate benchmark script syntax

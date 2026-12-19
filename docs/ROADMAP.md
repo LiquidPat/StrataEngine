@@ -69,6 +69,7 @@ Die Reihenfolge ist ein Planungsvorschlag. Jeder Schritt aktualisiert Benchmark 
 | Version | Schwerpunkt | Abnahmerichtung |
 | --- | --- | --- |
 | v0.4 | Fahrzeuge — abgenommen | Masse/Schwerpunkt, vom tatsächlichen Untergrund abhängiger Reifengrip und prozedurale Biegung; Kontakt-/Impulstests und Budgetmessungen (V-01/V-02), siehe PROGRESS.md |
+| v0.4.1 | 3D-Pixel-Renderstil — auf Nutzerwunsch | Experimenteller Renderpfad mit Materialstruktur, gerichteter Beleuchtung, Schlagschatten und eigener Vergleichsszene. Bildreferenzen: Wald und Fahrzeug-Diorama, vom Nutzer bereitgestellt. DX12-Vergleich mit dem v0.4-Pfad, Schatten-/Materialtests und Sichtprüfung. |
 | v0.5 | Zerstörbare Objekte und Hitze | Bäume, Gegenstände, Feuer und Trümmerbudgets; keine Terrain-/Gebäudezerstörung (D-01 bis D-04); A-003 vor dauerhafter Schadenserhaltung entscheiden |
 | v0.6 | Umwelt | Dynamisches Wetter, Jahreszeiten, Tag/Nacht; mit Offscreen-Zustand und Material-/Fahrzeugregeln verbinden (E-01/E-02) |
 | v0.7 | Eigener Editor | Weltgestaltung, Objekt-/Materialparameter, Speichern/Laden, Vorschau in derselben Runtime (T-01) |

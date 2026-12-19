@@ -79,7 +79,7 @@ internal sealed class VehicleView : IDisposable
         }
     }
 
-    private static VertexPositionColor[] CreateWheel()
+    internal static VertexPositionColor[] CreateWheel()
     {
         var vertices = new List<VertexPositionColor>();
         const int sides = 16;

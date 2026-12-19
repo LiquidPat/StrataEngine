@@ -66,6 +66,16 @@ public sealed class PixelRenderer : IDisposable
         PresentPixels();
     }
 
+    public void RenderStyled(PixelStylePass style, ReadOnlySpan<StyledMesh> meshes, Matrix viewProjection,
+        Matrix lightViewProjection, Vector3 cameraDirection, Vector3 lightDirection, bool shadows = true)
+    {
+        style.RenderShadow(meshes, lightViewProjection);
+        BeginScene();
+        style.RenderScene(meshes, viewProjection, lightViewProjection, cameraDirection, lightDirection, shadows);
+        EndScene();
+        PresentPixels();
+    }
+
     /// <summary>GPU readback probe for the production shader, depth target and point scaling.</summary>
     public void VerifyRenderPath()
     {

@@ -99,7 +99,7 @@
         "type": "Project",
         "dependencies": {
           "BepuPhysics": "[2.4.0, 2.4.0]",
-          "Strata.Core": "[0.4.0, )"
+          "Strata.Core": "[0.4.1, )"
         }
       },
       "strata.rendering": {
@@ -111,13 +111,13 @@
       "strata.vehicles": {
         "type": "Project",
         "dependencies": {
-          "Strata.Physics": "[0.4.0, )"
+          "Strata.Physics": "[0.4.1, )"
         }
       },
       "strata.world": {
         "type": "Project",
         "dependencies": {
-          "Strata.Physics": "[0.4.0, )"
+          "Strata.Physics": "[0.4.1, )"
         }
       },
       "BepuPhysics": {

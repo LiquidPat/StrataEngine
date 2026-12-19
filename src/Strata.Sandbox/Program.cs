@@ -10,6 +10,7 @@ internal static class Program
             Console.WriteLine("Strata Sandbox [--bodies 1..100] [--benchmark <directory> --warmup <seconds> --seconds <seconds> --camera fixed|sweep]\n" +
                               "Strata Sandbox --world [default|<world directory>] [--benchmark <directory> --warmup <seconds> --seconds <seconds>]\n" +
                               "Strata Sandbox --vehicles [<count> --benchmark <directory> --warmup <seconds> --seconds <seconds>]\n" +
+                              "Strata Sandbox --style-study\nStrata Sandbox --verify-style <directory>\nStrata Sandbox --style-budget <directory>\n" +
                               "Strata Sandbox --verify-renderer\nStrata Sandbox --verify-camera <directory>\nStrata Sandbox --verify-controls\nStrata Sandbox --verify-world <directory>\nStrata Sandbox --verify-vehicles <directory>\nStrata Sandbox --vehicle-check <directory>\nStrata Sandbox --physics-baseline <directory>\nStrata Sandbox --world-baseline <directory>\nStrata Sandbox --vehicle-baseline <directory>");
             return 0;
         }
@@ -17,6 +18,17 @@ internal static class Program
         {
             if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
                 throw new PlatformNotSupportedException("Strata requires Windows 11 with a DirectX 12-capable GPU.");
+            if (args is ["--style-study"] or ["--verify-style", _] or ["--style-budget", _])
+            {
+#if DEBUG
+                if (args[0] == "--style-budget") throw new InvalidOperationException("Use a Release build for the style budget.");
+#endif
+                using var study = new StyleStudyGame(args[0] == "--verify-style" ? Path.GetFullPath(args[1]) : null,
+                    args[0] == "--style-budget" ? Path.GetFullPath(args[1]) : null);
+                study.Run();
+                if (!study.Completed) throw new InvalidOperationException("Style study diagnostic did not finish.");
+                return 0;
+            }
             if (args is ["--physics-baseline", var directory])
             {
                 PhysicsBaseline.Run(Path.GetFullPath(directory));
