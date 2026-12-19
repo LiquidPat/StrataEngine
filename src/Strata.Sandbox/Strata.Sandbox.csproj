@@ -14,6 +14,7 @@
     <ProjectReference Include="../Strata.Physics/Strata.Physics.csproj" />
     <ProjectReference Include="../Strata.Rendering/Strata.Rendering.csproj" />
     <ProjectReference Include="../Strata.World/Strata.World.csproj" />
+    <ProjectReference Include="../Strata.Vehicles/Strata.Vehicles.csproj" />
     <PackageReference Include="MonoGame.Framework.Native" />
     <PackageReference Include="MonoGame.Runtime.Windows.DX12" />
     <PackageReference Include="MonoGame.Content.Builder.Task" PrivateAssets="all" />

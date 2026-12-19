@@ -68,7 +68,7 @@ Die Reihenfolge ist ein Planungsvorschlag. Jeder Schritt aktualisiert Benchmark 
 
 | Version | Schwerpunkt | Abnahmerichtung |
 | --- | --- | --- |
-| v0.4 | Fahrzeuge | Masse/Schwerpunkt, Reifengrip und prozedurale Biegung; Kontakt-/Impulstests und Budgetmessungen (V-01/V-02) |
+| v0.4 | Fahrzeuge | Masse/Schwerpunkt, vom tatsächlichen Untergrund abhängiger Reifengrip und prozedurale Biegung; Kontakt-/Impulstests und Budgetmessungen (V-01/V-02) |
 | v0.5 | Zerstörbare Objekte und Hitze | Bäume, Gegenstände, Feuer und Trümmerbudgets; keine Terrain-/Gebäudezerstörung (D-01 bis D-04); A-003 vor dauerhafter Schadenserhaltung entscheiden |
 | v0.6 | Umwelt | Dynamisches Wetter, Jahreszeiten, Tag/Nacht; mit Offscreen-Zustand und Material-/Fahrzeugregeln verbinden (E-01/E-02) |
 | v0.7 | Eigener Editor | Weltgestaltung, Objekt-/Materialparameter, Speichern/Laden, Vorschau in derselben Runtime (T-01) |

@@ -2,11 +2,12 @@
 
 Stand: 2026-12-19. Grundgerüst v0.1, Renderer und Kamera v0.2 sowie Welt und Simulationszustand v0.3 abgenommen. Nachfolgende Architektur der späteren Systeme als Entwurf. Die Modulnamen beschreiben Verantwortlichkeiten. Es sollen nur die im aktuellen Meilenstein benötigten Projekte entstehen. ECS-Bibliothek, Job-System, Editor-Toolkit und Mod-Sprache sind nicht ausgewählt.
 
-## Implementierte Modulgrenzen in v0.3
+## Implementierte Modulgrenzen in v0.4
 
 - `Strata.Core` enthält die Festzeitsteuerung, unveränderliche Pose-Snapshots und Framezeitstatistik. Es benötigt keine Engine-Bibliothek.
 - `Strata.Physics` referenziert Core und besitzt Bepu-Simulation, Shapes, Körper und Speicherpool; öffentliche Zustandsdaten verwenden `System.Numerics`.
 - `Strata.World` referenziert Physics. `WorldCatalog` indexiert authored Regionsdateien und stabile Objektdefinitionen, `RegionStream` hält eine räumlich bestimmte Residency. `WorldSimulation` besitzt den Weltzustand, den räumlichen Objektindex und die unabhängig von der Kamera definierte volle/reduzierte Simulation. `BoxMotion` überträgt vollständige Pose, Linear-/Angularbewegung und Schlafzustand zwischen lokalen Physikursprüngen.
+- `Strata.Vehicles` referenziert Physics und verwaltet Fahrzeugdefinitionen, vier Reifen-/Federungszustände, Festzeitschritte und plastisch verformbare Karosserien. `RigidBodySpace` liefert Bepu-Verbundkörper mit massengewichteter Trägheit, Materialabfragen und gelösten Kontaktimpulsen. Der Host verbindet Rad- und Karosseriegeometrie über `RenderMesh` mit dem Pixelrenderer und lädt geänderte Vertexdaten bei neuer Schadensrevision hoch.
 - `Strata.Rendering` referenziert MonoGame Native. `PixelRenderer` zeichnet `RenderBox`-Instanzen (Weltmatrix und Tint) mit einer übergebenen View-Projection-Matrix in das 3D-Render-Target, danach erfolgt die Pixel-Ausgabe. `PixelCamera` verwaltet Projektion, Ziel, Zoom, Drehung, Neigung und Pixelraster. Die native DX12-Prüfung bleibt Teil des Renderers.
 - `Strata.Sandbox` ist der WindowsDX12-Host. Er besitzt Testszene, Eingabe, HLSL-Content-Build, Runtime-Paket, Festzeit-Aufruf und Benchmark. `WorldView` lädt sichtbare Regionengeometrie und übersetzt Welt-Snapshots in lokale Renderinstanzen. Die bisherige Boxenszene bleibt als Vergleichsszenario. `Strata.Tests` prüft Core, Physik, Kameramathematik und Welt ohne GPU.
 
@@ -77,7 +78,7 @@ Ein Benchmark muss zeigen, was außerhalb der Kamera weiterläuft und welche Nä
 
 Bepu-Körper repräsentieren Bewegung und Kollision; Fahrzeug- und Schadensdaten liegen in eigenen Strata-Strukturen. Kontaktinformationen treiben berechnete Verformung an. Rendergeometrie und Kollisionsformen können unterschiedliche Detailstufen verwenden; Abweichungen müssen begrenzt und sichtbar getestet werden. Änderungen an Masse, Schwerpunkt oder Kollisionsform dürfen keine instabilen Sprünge verursachen.
 
-Reifengrip wird über Last, Relativbewegung und Materialkontakt modelliert. Die konkrete Methode bleibt bis zum Fahrzeugprototyp offen. Es gibt noch keine Zusage für vollständige Reifen-, Softbody- oder FEM-Simulation.
+Der v0.4-Fahrzeugprototyp bestimmt pro Rad mit einem Bepu-RayCast die statische Oberfläche und Federungslänge. Feder- und Dämpferkräfte ergeben die Normallast. Reifen- und Materialkoeffizient ergeben den Reibwert; Antrieb/Bremse und seitlicher Schlupf teilen sich die Reibgrenze `µ × Normallast`. Die Kräfte greifen an den tatsächlichen Kontaktpositionen an. Das Eigengewicht und die innere Ladung bestimmen Masse, Schwerpunkt und Trägheit des Bepu-Verbundkörpers. Gelöste normale Kontaktimpulse treiben die lokale plastische Verformung eines unterteilten Karosserie-Meshs an. Umhüllende Boxen je Karosseriesegment werden anschließend aktualisiert, wobei Masse, Schwerpunkt, Pose und Geschwindigkeiten erhalten bleiben. Das Prototypmodell verwendet RayCast-Reifen statt einzelner physischer Radkörper und eine begrenzte plastische Verformung. Die Fahrzeug-Teststrecke läuft mit 60 Hz in einer eigenen lokalen Physikszene; die gemeinsame Weltintegration und persistente Schäden sind spätere Schritte. Die konkreten Arbeitsparameter stehen in D-025 bis D-027.
 
 Originalobjekt, abgetrenntes funktionales Teil und kurzlebiger Effekttrümmer haben unterschiedliche Lebenszyklen. Kleine Fragmente erhalten Anzahl-, Zeit- und Aktivitätsbudgets. Dauerhafter Originalschaden ist zunächst Annahme A-003; falls bestätigt, werden Schadensdaten unabhängig von Fragmenten gespeichert. Keine Gelände- oder Gebäudestrukturen werden zur Zerstörung angemeldet.
 

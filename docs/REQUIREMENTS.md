@@ -33,8 +33,8 @@ Die konkreten Kamera-Arbeitsparameter für v0.2 stehen in D-017. Weitere Umweltp
 
 | ID | Status | Anforderung | Nachweis bei Umsetzung |
 | --- | --- | --- | --- |
-| V-01 | Fest | Fahrzeuge reagieren auf Gewicht, Schwerpunkt und Reifengrip | Kontrollierte Brems-/Kurventests mit veränderter Masse, Last und Kontaktreibung; Kräfte und Ergebnisse protokollieren |
-| V-02 | Fest | Prozedurale Fahrzeugbiegung | Stöße an unterschiedlichen Kontaktpunkten und mit unterschiedlichen Impulsen erzeugen berechnete, nachvollziehbare Formänderungen |
+| V-01 | Fest | Fahrzeuge reagieren auf Gewicht, Schwerpunkt und Reifengrip. Die Haftung jedes Reifens hängt auch vom tatsächlich kontaktierten Untergrund ab. | Kontrollierte Brems-/Kurventests mit veränderter Masse, Last, Reifenkoeffizient und Untergrundmaterial (Asphalt, Schotter, Eis); Radlasten, Reifenkräfte, Kontaktmaterial und Ergebnisse protokollieren |
+| V-02 | Fest | Prozedurale Fahrzeugbiegung | Gelöste Kollisionsimpulse an unterschiedlichen Kontaktpunkten erzeugen berechnete Formänderungen an Geometrie und Kollisionsformen. Formänderung, Zustandserhalt und DX12-Darstellung prüfen. |
 | D-01 | Fest | Bäume und geeignete Objekte zerstörbar | Reproduzierbare Bruch-/Umfall-/Schadensszenen; Geometrie, Kollision und Zustand bleiben konsistent |
 | D-02 | Fest | Keine Terrain- oder Gebäudezerstörung | Dieselben Belastungstests verändern weder Terrainform noch Gebäudestruktur |
 | D-03 | Fest | Hitze und Feuer | Kontrollierte Erwärmung, Entzündung und Ausbreitung mit Materialparametern; Fortsetzung außerhalb des Bildes |

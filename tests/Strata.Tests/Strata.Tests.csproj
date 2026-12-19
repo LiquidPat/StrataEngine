@@ -9,6 +9,7 @@
     <ProjectReference Include="../../src/Strata.Physics/Strata.Physics.csproj" />
     <ProjectReference Include="../../src/Strata.Rendering/Strata.Rendering.csproj" />
     <ProjectReference Include="../../src/Strata.World/Strata.World.csproj" />
+    <ProjectReference Include="../../src/Strata.Vehicles/Strata.Vehicles.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />

@@ -26,7 +26,7 @@ MonoGame führt ein eigenes WindowsDX12-Ziel und entsprechende Pakete. Konkrete 
 - Handgebaute große Welt mit Streaming und Simulation außerhalb des Bildausschnitts.
 - Dynamisches Wetter, Jahreszeiten und Tag-Nacht-Wechsel.
 - Weitreichender Zoom sowie optional zuschaltbare Kameradrehung und Neigung.
-- Fahrzeuge mit Gewicht, Reifengrip und prozeduraler Biegung; zerstörbare Bäume und geeignete Objekte.
+- Fahrzeuge mit Gewicht, untergrundabhängigem Reifengrip und prozeduraler Biegung; zerstörbare Bäume und geeignete Objekte.
 - Hitze, Feuer und begrenzte, kurzlebige Trümmer; keine Terrain- oder Gebäudezerstörung.
 - Reproduzierbarer Benchmark mit 100 gemischt aktiven Objekten; Ziel 60 FPS, Mindestziel 30 FPS unter festzulegenden Referenzbedingungen.
 
@@ -65,6 +65,33 @@ Für isolierte Core-, Physik-, Welt- und Kameraprüfungen gibt es folgenden graf
 ```powershell
 dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release
 ```
+
+### Fahrzeug-Sandbox (v0.4)
+
+```powershell
+dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --vehicles
+```
+
+Die Teststrecke hat drei befahrbare Materialien mit eigenen Grip-Koeffizienten (Asphalt 1,0, Schotter 0,55, Eis 0,18). Die vier Räder bestimmen ihr jeweils tatsächlich kontaktiertes Material, Federungslänge und Radlast. Ein 1.100-kg-Fahrzeug mit standardmäßig 150 kg Ladung reagiert auf Lenkung, Antrieb, Bremse und Kollisionen. Bei einem Aufprall verformen gelöste Bepu-Impulse die Karosserie lokal und aktualisieren ihre kollidierenden Boxsegmente. Der Fenstertitel meldet Geschwindigkeit, Masse, Radkontaktmaterialien, maximale Delle und Tick.
+
+| Eingabe | Funktion |
+| --- | --- |
+| W / S | Gas / Rückwärtsfahrt |
+| A / D | Lenken |
+| Leertaste | Bremsen |
+| R / Tab | Fahrzeug zurücksetzen / Startbelag wechseln |
+| P / N | Pause / Einzelschritt |
+| Q / E, Pfeile, Mausrad, + / − | Kamera drehen, neigen und zoomen |
+| Pos1 / Esc | Kamera zurücksetzen / Beenden |
+
+```powershell
+dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --vehicle-check benchmarks/vehicle-check
+dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --verify-vehicles benchmarks/vehicle-graphics
+dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --vehicle-baseline benchmarks/vehicle-cpu
+.\scripts\run-benchmark.ps1 -Scene vehicles -Vehicles 20 -Warmup 10 -Seconds 60 -Output benchmarks/vehicles
+```
+
+Die kontrollierten Fahrzeugprüfungen protokollieren Radkräfte, Radlasten und Kollisionsimpulse in CSV/JSON; die DX12-Probe exportiert Vorher-/Nachher-Bilder mit identischer Prüfkamera und prüft tatsächliche veränderte GPU-Pixel. Der 20-Fahrzeug-Basislauf wiederholt Fahr-, Brems-, Lenk- und Kollisionsereignisse alle 300 Ticks. Festzeit, Reifenabfragen, Körper-/Shape-Zahlen, Verformungen und Mesh-Uploads werden mitgemessen. Die Fahrzeuge laufen in einer eigenen Testphysikszene. Die Reifen sind federnde RayCast-Kontakte, die Karosserie verwendet unterteilte plastisch verformte Geometrie und umhüllende Boxsegmente.
 
 ### Welt-Sandbox (v0.3)
 

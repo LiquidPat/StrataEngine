@@ -67,6 +67,10 @@ jobs:
         run: dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --physics-baseline benchmarks/ci
       - name: CPU-only authored world baseline
         run: dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --world-baseline benchmarks/ci-world
+      - name: Vehicle handling and solved impact checks
+        run: dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --vehicle-check benchmarks/ci-vehicle-check
+      - name: CPU-only 20-vehicle baseline
+        run: dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-build -- --vehicle-baseline benchmarks/ci-vehicles
       - name: Upload CPU baseline
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
@@ -87,4 +91,13 @@ jobs:
         with:
           name: windows-world-baseline
           path: benchmarks/ci-world/*
+          if-no-files-found: ignore
+      - name: Upload vehicle measurements
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: windows-vehicle-measurements
+          path: |
+            benchmarks/ci-vehicle-check/*
+            benchmarks/ci-vehicles/*
           if-no-files-found: ignore

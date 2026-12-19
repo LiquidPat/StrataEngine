@@ -32,7 +32,7 @@ Der Zoom reicht von einer nahen Objektansicht bis zu einer weiten Übersicht. Ro
 
 BepuPhysics 2 übernimmt die Starrkörpergrundlage. Eigene Systeme ergänzen Materialreaktionen, Fahrzeuge, Schadenszustände und Darstellung. Die Wahl der Bibliothek belegt noch keine fertige Fahrzeug- oder Verformungsfunktion.
 
-- **Fahrzeuge:** Masse, Schwerpunkt und Reifen-/Bodenkontakt beeinflussen Bewegung und Grip. Stöße sollen prozedurale Biegung erzeugen, die von Kontakt und Belastung abhängt. Ausschließlich vorgefertigte Schadensstufen erfüllen dieses Ziel nicht. Ein vollständiger Softbody- oder FEM-Solver ist nicht festgelegt.
+- **Fahrzeuge:** Masse, Schwerpunkt und Reifen-/Bodenkontakt beeinflussen Bewegung und Grip. Die Haftung eines Reifens hängt auch vom Material des tatsächlichen Untergrunds ab. Stöße sollen prozedurale Biegung erzeugen, die von Kontakt und Belastung abhängt. Ausschließlich vorgefertigte Schadensstufen erfüllen dieses Ziel nicht. Ein vollständiger Softbody- oder FEM-Solver ist nicht festgelegt.
 - **Bäume:** Geeignete Belastungen können Bruch und Umfallen auslösen. Material, Geometrie, Kollision und Folgezustand müssen zusammenpassen.
 - **Sonstige Objekte:** Geeignete Gegenstände können materialabhängig brechen, verformen oder abbrennen. Nicht jedes Asset muss zerstörbar sein.
 - **Hitze und Feuer:** Temperatur, Entzündung und begrenzte Ausbreitung bilden später ein eigenes, budgetierbares System. Verhalten bleibt bei Kamerabewegungen konsistent.

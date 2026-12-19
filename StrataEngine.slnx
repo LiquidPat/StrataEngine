@@ -4,6 +4,7 @@
     <Project Path="src/Strata.Physics/Strata.Physics.csproj" />
     <Project Path="src/Strata.Rendering/Strata.Rendering.csproj" />
     <Project Path="src/Strata.World/Strata.World.csproj" />
+    <Project Path="src/Strata.Vehicles/Strata.Vehicles.csproj" />
     <Project Path="src/Strata.Sandbox/Strata.Sandbox.csproj" />
   </Folder>
   <Folder Name="/tests/">

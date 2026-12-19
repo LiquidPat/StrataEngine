@@ -9,7 +9,8 @@ internal static class Program
         {
             Console.WriteLine("Strata Sandbox [--bodies 1..100] [--benchmark <directory> --warmup <seconds> --seconds <seconds> --camera fixed|sweep]\n" +
                               "Strata Sandbox --world [default|<world directory>] [--benchmark <directory> --warmup <seconds> --seconds <seconds>]\n" +
-                              "Strata Sandbox --verify-renderer\nStrata Sandbox --verify-camera <directory>\nStrata Sandbox --verify-controls\nStrata Sandbox --verify-world <directory>\nStrata Sandbox --physics-baseline <directory>\nStrata Sandbox --world-baseline <directory>");
+                              "Strata Sandbox --vehicles [<count> --benchmark <directory> --warmup <seconds> --seconds <seconds>]\n" +
+                              "Strata Sandbox --verify-renderer\nStrata Sandbox --verify-camera <directory>\nStrata Sandbox --verify-controls\nStrata Sandbox --verify-world <directory>\nStrata Sandbox --verify-vehicles <directory>\nStrata Sandbox --vehicle-check <directory>\nStrata Sandbox --physics-baseline <directory>\nStrata Sandbox --world-baseline <directory>\nStrata Sandbox --vehicle-baseline <directory>");
             return 0;
         }
         try
@@ -26,11 +27,28 @@ internal static class Program
                 WorldBaseline.Run(Path.GetFullPath(worldDirectory));
                 return 0;
             }
+            if (args is ["--vehicle-check", var checkDirectory])
+            {
+                VehicleDiagnostics.Run(Path.GetFullPath(checkDirectory));
+                return 0;
+            }
+            if (args is ["--vehicle-baseline", var vehicleDirectory])
+            {
+                VehicleBaseline.Run(Path.GetFullPath(vehicleDirectory));
+                return 0;
+            }
             var options = SandboxOptions.Parse(args);
 #if DEBUG
             if (options.BenchmarkDirectory is not null)
                 throw new InvalidOperationException("Run the benchmark using a Release build.");
 #endif
+            if (options.Vehicles)
+            {
+                using var vehicle = new VehicleGame(options);
+                vehicle.Run();
+                if (!vehicle.Completed) throw new InvalidOperationException("Requested vehicle diagnostic did not finish.");
+                return 0;
+            }
             if (options.WorldDirectory is not null)
             {
                 using var world = new WorldGame(options);

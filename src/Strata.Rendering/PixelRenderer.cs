@@ -50,11 +50,18 @@ public sealed class PixelRenderer : IDisposable
         return handles.Backend;
     }
 
-    public void Render(ReadOnlySpan<RenderBox> boxes, Matrix viewProjection)
+    public void Render(ReadOnlySpan<RenderBox> boxes, Matrix viewProjection) => Render(boxes, [], viewProjection);
+
+    public void Render(ReadOnlySpan<RenderBox> boxes, ReadOnlySpan<RenderMesh> meshes, Matrix viewProjection)
     {
         BeginScene();
         foreach (var box in boxes)
-            DrawCube(box.World * viewProjection, box.Tint);
+            DrawGeometry(box.World * viewProjection, box.Tint, 12);
+        foreach (var mesh in meshes)
+        {
+            device.SetVertexBuffer(mesh.Buffer);
+            DrawGeometry(mesh.World * viewProjection, mesh.Tint, mesh.Buffer.VertexCount / 3);
+        }
         EndScene();
         PresentPixels();
     }
@@ -125,14 +132,14 @@ public sealed class PixelRenderer : IDisposable
         device.SetVertexBuffer(cube);
     }
 
-    private void DrawCube(Matrix transform, Color tint)
+    private void DrawGeometry(Matrix transform, Color tint, int triangles)
     {
         transformParameter.SetValue(transform);
         tintParameter.SetValue(tint.ToVector4());
         foreach (var pass in effect.CurrentTechnique.Passes)
         {
             pass.Apply();
-            device.DrawPrimitives(PrimitiveType.TriangleList, 0, 12);
+            device.DrawPrimitives(PrimitiveType.TriangleList, 0, triangles);
         }
     }
 
