@@ -1,0 +1,80 @@
+# Entscheidungen, Annahmen und technische Nachweise
+
+Stand: 2026-12-19. Ein Eintrag „fest“ beschreibt eine Nutzervorgabe; er beweist keine Implementierung. „Belegt“ bezieht sich auf den ausdrücklich genannten technischen Befund. Änderungen behalten ihre Historie und begründen, welche frühere Entscheidung sie ersetzen.
+
+## Festgelegte Entscheidungen
+
+| ID | Status | Entscheidung | Konsequenz |
+| --- | --- | --- | --- |
+| D-001 | Fest | Eigenständige, wiederverwendbare 3D-Simulationsengine mit Pixel-Art-Stil | Keine fest verdrahteten Spielregeln im Engine-Kern; Sandbox als Verbraucher |
+| D-002 | Fest | Windows 11 zuerst; kein macOS; Linux höchstens später | Arbeitsrechner und Produktplattform trennen; keine macOS-Runtime, kein macOS-Editor oder Metal-/DesktopGL-Port für diesen Zweck |
+| D-003 | Fest | C#/.NET, MonoGame, HLSL, BepuPhysics 2 | Konkrete kompatible Versionen prüfen und pinnen; nicht eigenmächtig durch andere Technologien ersetzen |
+| D-004 | Vorgesehen; Integration unverifiziert | DirectX 12 als Grafik-Backend | WindowsDX12 tatsächlich nachweisen; kein stiller DX11-/OpenGL-/Vulkan-Ersatz |
+| D-005 | Fest | Eigener Renderer, eigene prozedurale Zerstörung, eigener Engine-Editor | Bibliotheken liefern Grundlagen; Strata besitzt die anwendungsspezifischen Systeme |
+| D-006 | Fest | Große handgebaute und erweiterbare Welt, Simulation außerhalb des Bildes | Regions-/Aktivitätsverwaltung planen; Sichtbarkeit nicht mit Simulationsrelevanz gleichsetzen |
+| D-007 | Fest | Dynamisches Wetter, Jahreszeiten, Tag/Nacht; weiter Zoom und optionale Rotation/Neigung | Eigene Umwelt-/Kamerafunktionen in späteren Phasen; genaue Parameter offen |
+| D-008 | Fest | Fahrzeugbiegung, Reifengrip/Gewicht, zerstörbare Bäume/Objekte, Hitze/Feuer, kurzlebige Trümmer | Eigene Systeme auf Bepu-Grundlage; kein fertiges Verformungssystem voraussetzen |
+| D-009 | Fest | Keine Terrain- oder Gebäudezerstörung | Keine deformierbare Landschaft oder strukturelle Gebäudezerlegung implementieren |
+| D-010 | Fest | Modding vorgesehen, kein Multiplayer | Erweiterungspunkte später definieren; keine vorsorgliche Netzwerkarchitektur |
+| D-011 | Fest; Messbedingungen offen | 100 gemischt aktive Objekte, Ziel 60 FPS, Mindestziel 30 FPS, Benchmark | Reproduzierbare Last und ehrliche Messdaten; keine Leistungsgarantie ohne Referenzbedingungen |
+
+Windows 10 war nur in einer früheren Assistentenantwort als optional erwähnt. Der aktuelle Auftrag setzt Windows 11 zuerst; Windows 10 wird nicht als zusätzliche zugesagte Plattform übernommen. Frühere Vorschläge für macOS oder DesktopGL sind durch die ausdrückliche Korrektur des Nutzers aufgehoben. Konsolen und Mobilgeräte gehören nicht zum Produktumfang.
+
+## Backend-Prüfung — 2026-12-19
+
+### Tatsächlich belegt
+
+- Der offizielle MonoGame-Beitrag zu [Version 3.8.5](https://monogame.net/blog/2026-07-15-3.8.5-release-2026/) führt WindowsDX12 als eigenes Ziel ein und nennt `MonoGame.Framework.Native`, `MonoGame.Runtime.Windows.DX12` sowie `MonoGamePlatform=WindowsDX12`.
+- Die offizielle [GraphicsBackend-Referenz](https://docs.monogame.net/api/MonoGame.Framework.Utilities.GraphicsBackend.html) unterscheidet `DirectX` (DX11) und `DirectX12`. Der Name WindowsDX allein belegt folglich kein DX12.
+- Die GitHub-Release-Abfrage meldete [v3.8.6.1 vom 2026-11-04](https://github.com/MonoGame/MonoGame/releases/tag/v3.8.6.1) als neueste stabile Veröffentlichung. Die dortigen Hinweise umfassen weitere DX12-Korrekturen. Dies ist ein datierter Recherchebefund, keine dauerhafte Versionsgarantie.
+- Die offiziellen NuGet-Indizes für [MonoGame.Framework.Native](https://api.nuget.org/v3-flatcontainer/monogame.framework.native/index.json) und [MonoGame.Runtime.Windows.DX12](https://api.nuget.org/v3-flatcontainer/monogame.runtime.windows.dx12/index.json) wurden abgerufen; beide listen die stabile Version `3.8.6.1`. Die [Native-Paketseite](https://www.nuget.org/packages/MonoGame.Framework.Native/3.8.6.1) bestätigt den Paketstand. Der Abruf der DX12-Webseite über das Recherchewerkzeug scheiterte; der direkte offizielle Paketindex war erfolgreich.
+- Die allgemeine [Plattformübersicht](https://docs.monogame.net/articles/getting_started/platforms.html) enthält noch eine ältere Ankündigung zu DX12. Für den Verfügbarkeitsbefund wurden deshalb die konkreteren Release-, API- und Paketnachweise herangezogen.
+
+**Ergebnis:** Ein offizieller MonoGame-DX12-Pfad und veröffentlichte Pakete sind verfügbar. Die Aussage „MonoGame bietet nur DX11“ wäre nach diesen Quellen falsch. `3.8.6.1` ist ein geprüfter Paketkandidat, noch keine installierte oder für Strata validierte Abhängigkeit.
+
+### Noch unverifiziert / v0.1-Gate
+
+1. Konkrete .NET-SDK-, MonoGame-/Content-Tool- und Bepu-Versionen gemeinsam wiederherstellen und bauen.
+2. Unter Windows 11 native Laufzeit und erforderliche Komponenten prüfen; keine Voraussetzungen des alten WindowsDX-Pfads ungeprüft auf WindowsDX12 übertragen.
+3. Ein eigenes HLSL-Programm für WindowsDX12 bauen und sichtbar nutzen; Shaderprofile und erforderliche Compiler anhand der ausgewählten Toolchain prüfen.
+4. Tatsächliches Laufzeit-Backend belegen, 3D-Tiefentest, Pixel-Render-Target, Skalierung und Größenwechsel testen.
+5. Beobachtungen mit Hardware, Treiber, Versionen, Befehlen und Fehlern dokumentieren. GPU-Funktion und Leistung sind separat zu prüfen.
+
+Auf dem aktuellen Mac-Arbeitsrechner wurde kein Windows-Grafiktest durchgeführt. `dotnet --info` scheiterte, weil `dotnet` nicht installiert bzw. nicht im Suchpfad verfügbar war. Es wurden keine SDKs, Pakete oder Ersatzbackends installiert. **Strata-DX12-Integration: UNVERIFIZIERT.** Das blockiert nicht die Dokumentation, aber einen Abschluss von v0.1 ohne nachgeholten Nachweis.
+
+### BepuPhysics- und .NET-Befund
+
+Das [offizielle BepuPhysics-Repository](https://github.com/bepu/bepuphysics2) beschreibt eine C#-Starrkörperbibliothek; dessen aktueller Quellstand nennt .NET 8. Das stabile [NuGet-Paket BepuPhysics 2.4.0](https://www.nuget.org/packages/BepuPhysics/2.4.0) zielt hingegen auf .NET 6 und verweist auf BepuUtilities. Quellstand und veröffentlichter Paketstand dürfen nicht verwechselt werden. Für v0.1 sind die konkrete stabile 2.x-Version, das unterstützte SDK und die Integration gemeinsam zu prüfen; keine Vorabversion ohne begründete Entscheidung übernehmen. Diese Bibliotheksbefunde belegen keine Strata-Fahrzeug- oder Verformungsfunktion.
+
+## Unbestätigte Annahmen
+
+| ID | Annahme | Status und Umgang |
+| --- | --- | --- |
+| A-001 | Planungswelt von 10 × 10 km | Unbestätigt. Dient als späteres Testszenario, nicht als feste Kartengröße oder Obergrenze. Vor Großwelt-/Präzisionsabnahme klären. |
+| A-002 | Benchmark: 20 Fahrzeuge / 10 Bäume / 70 sonstige Objekte | Unbestätigte Auslegung der 20/10/70-Aufteilung. 100 gemischt aktive Originalobjekte sind fest; Kategorien, Verhältnis und Szenario vor vollständigem Benchmark bestätigen. |
+| A-003 | Schäden am Originalobjekt überleben Entladen/Laden und Speichern/Laden | Unbestätigt. Kurzlebige Trümmer sind fest vorgesehen; daraus folgt keine bereits zugesagte dauerhafte Schadensspeicherung. Vor Implementierung des Speichervertrags klären. |
+| A-004 | Orthografische Startkamera für v0.1 | Technischer Arbeitsvorschlag, keine endgültige Projektionsentscheidung. Spätere Rotation/Neigung und weiter Zoom bleiben Anforderungen. |
+| A-005 | Simulation zunächst mit 60 Hz | Technischer Arbeitsvorschlag. Konfigurierbar machen und Stabilität/Überlast messen; keine gesicherte Leistungsannahme. |
+| A-006 | Benchmark-Protokoll aus REQUIREMENTS.md: Referenzauflösungen, 10 s Aufwärmen, 3 × 60 s und konkrete Mindestwertauswertung | Technischer Vorschlag. Hardware und Abnahmeregeln sind noch nicht bestätigt; bis dahin keine endgültige 60/30-FPS-Erfüllung behaupten. |
+
+Routineentscheidungen innerhalb des aktuellen Meilensteins dürfen begründet getroffen werden. Annahmen mit Folgen für Produktumfang, dauerhafte Datenformate oder verbindliche Leistungsabnahme werden vor der abhängigen Arbeit geklärt. Sie verhindern nicht die unabhängige v0.1-Grundlage.
+
+## Offene Entscheidungen und Risiken
+
+| Punkt | Wann benötigt | Nächster Nachweis |
+| --- | --- | --- |
+| Unterstütztes .NET SDK, Architektur/RID und genaue Paket-/Content-Versionen | v0.1 | Windows-Restore/Build und Laufzeitprüfung; keine Versionsnummer nur aus Erinnerung wählen |
+| Zugang zu Windows 11 mit DX12-fähiger GPU | v0.1-Abnahme | Hardware und tatsächlichen Funktionstest protokollieren |
+| Fenster-/Content-/Shader-Besonderheiten des nativen Backends | v0.1 | Minimalversuch vor Ausbau des Renderers |
+| Kamera-, Licht-, Pixel- und LOD-Parameter | v0.2 | Repräsentative Nah-/Fernansicht und GPU-Messung |
+| Regionsgröße, Koordinatenpräzision, Offscreen-Näherungen | v0.3 | Positions- und Zustandsübergangstests; Kosten messen |
+| Verformungsalgorithmus und Kollisionsapproximation | v0.4 | Kontakt-/Impulsprototyp, Stabilität und Zeitbudget |
+| Materialmodell, Feuer- und Trümmerbudgets | v0.5 | Wiederholte Stresszyklen einschließlich Bereinigung |
+| Editor-Toolkit und Mod-Format/-Sprache | v0.7/v0.8 | Anforderungen und Alternativen vor Abhängigkeitsentscheidung |
+| Referenzhardware und Messauswertung | Vor verbindlicher Leistungsabnahme | A-002/A-006 bestätigen und reproduzierbar festhalten |
+| Projektlizenz | Vor einer lizenzpflichtigen Weitergabe/Übernahme klären | Nutzerentscheidung; aktuell keine Lizenz zugesagt |
+| Frühere Datei Engine_Konzept_v0.1.md | Falls später zugänglich | Anforderungen vergleichen und Abweichungen dokumentieren |
+
+## Änderungshistorie
+
+- **2026-12-19:** Anforderungen aus aktuellem Auftrag und zugänglichem Gespräch konsolidiert. Expliziten Ausschluss von macOS übernommen; ältere gegenteilige Assistentenvorschläge nicht übernommen. Fehlende Originalkonzeptdatei offengelegt. DX12-Verfügbarkeit mit offiziellen Quellen und Paketindizes belegt; Integration bleibt offen. Annahmen A-001 bis A-006 und initiale Roadmap erfasst.
