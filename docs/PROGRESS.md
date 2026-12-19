@@ -80,3 +80,9 @@ Neue Einträge nennen Datum, Meilenstein/Anforderungs-IDs, Änderung, genaue Pr�
 - `dotnet restore StrataEngine.slnx --locked-mode` erfolgreich (Paketauflösung aller fünf Projekte einschließlich WindowsDX12). `dotnet tool restore` und `dotnet mgcb /help` erfolgreich mit SDK 10.0.405; MGCB meldet Version 3.8.6.1. Dies ist noch kein HLSL-Build. Isolierter Release-Testlauf nach Ergänzungen: **10 Tests bestanden**, 0 fehlgeschlagen, 0 übersprungen (macOS-ARM64-Arbeitsrechner, keine Produktabnahme).
 - Windows-Workflow und reproduzierbare Befehle in README angelegt. Nächster Schritt: vollständigen Diff prüfen, auf `main` committen/pushen und Windows-CI-Ergebnis auswerten. Windows-11-GPU-Funktionstest, visuelle Physik-/Zoomprüfung und grafischer Benchmark bleiben ohne Zielrechner offen.
 - Für den Windows-Runner ohne GPU wurde zusätzlich ein CPU-Basislauf der identischen Testszene (100 Boxen, 300 Aufwärmticks, 3.000 gemessene Ticks) vorbereitet, der Rohdaten der Physik und Wach-/Schlafzahlen liefert. Dessen tatsächlicher Lauf folgt mit CI.
+
+## v0.1 — 2026-12-19, erster Windows-CI-Versuch
+
+- Implementierungscommit `6dbc031` erfolgreich nach `origin/main` gepusht; vollständigen Diff, Dateihygiene und 20 lokale Dokumentationslinks geprüft.
+- [CI-Lauf 50535361627](https://github.com/LiquidPat/StrataEngine/actions/runs/50535361627) startete auf Windows Server 2025, Build 26100. Er brach im Job-Setup ab: GitHub Actions konnte den offiziellen SHA `26b0ec14cb23fa6904739307f278c14f94c95bf1` von `actions/setup-dotnet` trotz bestätigter Git-Referenz nicht auflösen. Restore, Build, Tests und CPU-Basislauf wurden in diesem Versuch nicht ausgeführt.
+- Die referenzierten Actions werden deshalb mit ihren geprüften exakten Release-Tags v6.1.0, v5.4.0 und v6.0.0 aufgerufen. SDK-/Paket-/Tool-Pins bleiben bestehen. Erneuter CI-Lauf folgt.
