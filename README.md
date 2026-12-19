@@ -2,7 +2,7 @@
 
 Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine mit stilisierter Pixel-Art-Darstellung**. Sie verbindet eine von Hand gestaltete, erweiterbare große Welt mit Physik, prozeduralen Fahrzeugverformungen und zerstörbaren Bäumen und Objekten. Rendering, Simulation, Editor und anwendungsspezifische Logik bleiben getrennt.
 
-**Stand: 19. Dezember 2026 — v0.2 in Abnahme.** Renderer und Kamera sind implementiert. Der Windows-11-Release-Build, 25 Logiktests, DX12/HLSL-Readbacks, Kameragrenzen, Pixelstabilität und Sandbox-Kontrolltest sind nachgewiesen. Die Wiederholung der grafischen 100-Boxen-Basisläufe folgt.
+**Stand: 19. Dezember 2026 — v0.2 abgenommen.** Renderer mit eigenem HLSL-Pfad und pixelstabile Kamera mit weitem Zoom, zuschaltbarer Drehung und Neigung sind implementiert. Der Windows-11-Release-Build, 25 Logiktests, DX12-Grafikprüfung, Sandbox-Kontrolltest und die grafischen 100-Boxen-Basisläufe sind nachgewiesen.
 
 ## Plattform und Technologie
 
@@ -13,7 +13,7 @@ Strata Engine wird eine eigenständige, wiederverwendbare **3D-Simulationsengine
 | Linux | Optional später, außerhalb des aktuellen Umfangs |
 | Sprache / Laufzeit | C# / .NET 10 LTS; SDK 10.0.405 |
 | Grafikframework | MonoGame Native 3.8.6.1 |
-| Grafik-Backend | DirectX 12 (WindowsDX12), für v0.1 auf Windows 11 mit Hardware-GPU verifiziert |
+| Grafik-Backend | DirectX 12 (WindowsDX12), für v0.2 auf Windows 11 mit Hardware-GPU verifiziert |
 | Shader | HLSL |
 | Physik | BepuPhysics 2.4.0 |
 | Eigene Systeme | Renderer, prozedurale Zerstörung, Engine-Editor |
@@ -58,7 +58,7 @@ dotnet build StrataEngine.slnx -c Release --no-restore
 dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-restore
 ```
 
-Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow für v0.1](https://github.com/LiquidPat/StrataEngine/actions/runs/50540439472) hat Restore, Build, XNB-/MGFX-Format, Logiktests und CPU-Basislauf erfolgreich geprüft. Die Prüfergebnisse der aktuellen Version stehen in [PROGRESS.md](docs/PROGRESS.md).
+Der Build übersetzt `Content/PixelScene.fx` über MGCB mit dem Ziel `WindowsDX12` und legt `Content/PixelScene.xnb` sowie `mgruntime.dll` neben der ausführbaren Sandbox ab. Der [Windows-Workflow für v0.2](https://github.com/LiquidPat/StrataEngine/actions/runs/50542711418) hat Restore, Build, XNB-/MGFX-Format, Logiktests und CPU-Basislauf erfolgreich geprüft. Die Prüfergebnisse stehen in [PROGRESS.md](docs/PROGRESS.md).
 
 Für isolierte Core-, Physik- und Kameraprüfungen gibt es folgenden grafikunabhängigen Befehl. Die Tests laufen unter Windows ohne Engine-Fenster und verwenden die originale Physikbibliothek und MonoGame-Mathematik.
 
@@ -88,7 +88,7 @@ Die Sandbox zeigt eine orthografische 3D-Szene aus 24 fallenden, kollidierenden 
 | Pos1 / Home | Kamera zurücksetzen (Zoom 1, feste Winkel, Startposition) |
 | Esc | Beenden |
 
-Die Kamera startet mit festen Winkeln (Yaw 38,29°, Pitch 24,82°). Die orthografische Bildhöhe beträgt 13 / Zoom Welteinheiten, also 104 bis 1,625. `CameraSettings` erlaubt abweichende Zoom- und Neigungsgrenzen. Bei fester Orientierung und festem Zoom wird die Ansicht in der Bildebene auf das interne Pixelraster gerundet; die ungerundete Zielposition bleibt dabei erhalten. Drehung und Zoom verändern die Projektion kontinuierlich und können die Geometrie auf neue Pixel abbilden.
+Die Kamera startet mit festen Winkeln (Yaw 38,29°, Pitch 24,82°). Die orthografische Bildhöhe beträgt 13 / Zoom Welteinheiten, also 104 bis 1,625. `CameraSettings` erlaubt abweichende Zoom- und Neigungsgrenzen. Bei fester Orientierung und festem Zoom wird die Ansicht in der Bildebene auf das interne Pixelraster gerundet. Die ungerundete Zielposition bleibt dabei erhalten. Drehung und Zoom verändern die Projektion kontinuierlich und können die Geometrie auf neue Pixel abbilden.
 
 ### Windows-11-Grafikprüfung
 
@@ -133,6 +133,6 @@ dotnet run --project src/Strata.Sandbox/Strata.Sandbox.csproj -c Release --no-bu
 
 Dieser einfache Boxenlauf bildet die frühe Messgrundlage ab. Die spätere gemischte 100-Objekte-Last und die Ziele 60/30 FPS bleiben erst mit dem vollständigen Szenario und bestätigter Referenzhardware abnahmefähig.
 
-Die drei Windows-11-Abnahmeläufe vom 19. Dezember 2026 mit je 100 Boxen, 10 s Aufwärmen und 60 s Messdauer sind erfolgreich. Die gemessenen CPU-seitigen Frameintervalle bei 960 × 540 Ausgabe, 480 × 270 intern und Immediate Present ergaben 3.048–3.103 FPS, p95 0,594–0,605 ms und 0 überlastete Updates. GPU-Zeit wurde nicht gemessen. Ausführliche Messwerte und die Rohdatenprüfung stehen in [PROGRESS.md](docs/PROGRESS.md).
+Die v0.1-Windows-11-Basisläufe ergaben 3.048–3.103 FPS. Bei v0.2 wurden mit identischer Hardware (Ryzen 9 5950X / Radeon RX 9070 XT), 100 Boxen, 10 s Aufwärmen, 60 s Messdauer, 960 × 540 Ausgabe, 480 × 270 intern und Immediate Present ein fester Referenzlauf mit 3.118 FPS und drei stabile Sweep-Läufe mit 3.087–3.120 FPS gemessen. Diese vier Läufe hatten keine überlasteten Updates. Ein zusätzlicher Sweep enthielt lange Frameintervalle bis 998,729 ms und 19 überlastete Updates, deren Rückstand wieder auf unter einen Simulationstick abgebaut wurde. Der Ausreißer ist mit allen Rohdaten dokumentiert. GPU-Zeit wurde nicht separat gemessen. Ausführliche Messwerte und die unabhängige Prüfung aller fünf Läufe stehen in [PROGRESS.md](docs/PROGRESS.md).
 
 Die Annahmen **10 × 10 km**, **20 Fahrzeuge / 10 Bäume / 70 sonstige Objekte** und **persistente Schäden am Originalobjekt** sind noch zu bestätigen; Details in DECISIONS.md. Eine Projektlizenz wurde noch nicht festgelegt.

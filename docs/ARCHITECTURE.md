@@ -1,6 +1,6 @@
 # Technische Architektur
 
-Stand: 2026-12-19. Grundgerüst v0.1 abgenommen, Renderer und Kamera v0.2 implementiert. Nachfolgende Architektur der späteren Systeme als Entwurf. Die Modulnamen beschreiben Verantwortlichkeiten; es sollen nur die im aktuellen Meilenstein benötigten Projekte entstehen. ECS-Bibliothek, Job-System, Editor-Toolkit und Mod-Sprache sind nicht ausgewählt.
+Stand: 2026-12-19. Grundgerüst v0.1 sowie Renderer und Kamera v0.2 abgenommen. Nachfolgende Architektur der späteren Systeme als Entwurf. Die Modulnamen beschreiben Verantwortlichkeiten; es sollen nur die im aktuellen Meilenstein benötigten Projekte entstehen. ECS-Bibliothek, Job-System, Editor-Toolkit und Mod-Sprache sind nicht ausgewählt.
 
 ## Implementierte Modulgrenzen in v0.2
 

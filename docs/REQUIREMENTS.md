@@ -1,6 +1,6 @@
 # Anforderungen und Abnahme
 
-Stand: 2026-12-19. Die technische Grundlage v0.1 wurde unter Windows 11 abgenommen. Renderer und Kamera v0.2 wurden auf der Hardware-GPU funktional geprüft. Aktueller Prüfstand in [PROGRESS.md](PROGRESS.md). Die IDs dienen später zur Zuordnung von Tests, Benchmarks und Fortschritt. „Fest“ bezeichnet eine Nutzeranforderung; technische Erfüllung wird durch die jeweiligen Prüfungen belegt. Annahmen stehen in [DECISIONS.md](DECISIONS.md).
+Stand: 2026-12-19. Die technische Grundlage v0.1 sowie Renderer und Kamera v0.2 wurden unter Windows 11 abgenommen. Aktueller Prüfstand in [PROGRESS.md](PROGRESS.md). Die IDs dienen später zur Zuordnung von Tests, Benchmarks und Fortschritt. „Fest“ bezeichnet eine Nutzeranforderung; technische Erfüllung wird durch die jeweiligen Prüfungen belegt. Annahmen stehen in [DECISIONS.md](DECISIONS.md).
 
 ## Produkt und Plattform
 
@@ -9,7 +9,7 @@ Stand: 2026-12-19. Die technische Grundlage v0.1 wurde unter Windows 11 abgenomm
 | P-01 | Fest | Wiederverwendbare 3D-Simulationsengine mit Pixel-Art-Stil | Eigenständige Engine-Module; Sandbox nutzt deren öffentliche Grenzen ohne feste Spielregeln im Kern |
 | P-02 | Fest | Windows 11 zuerst; kein macOS; Linux optional später | Zielkonfiguration und Abnahmelauf unter Windows 11; keine macOS-Produktziele oder vorgezogene Linux-Portierung |
 | P-03 | Fest | C#/.NET, MonoGame, HLSL, BepuPhysics 2 | Fixierte Paket-/SDK-Versionen, reproduzierbarer Restore/Build und jeweilige Integrationstests |
-| P-04 | Fest, v0.1 verifiziert | DirectX 12 | Tatsächliches Laufzeit-Backend, HLSL-/Content-Pfad und Render-Readback unter Windows 11 erfolgreich nachgewiesen |
+| P-04 | Fest, v0.2 verifiziert | DirectX 12 | Tatsächliches Laufzeit-Backend, HLSL-/Content-Pfad und Render-Readback unter Windows 11 erfolgreich nachgewiesen |
 | P-05 | Fest | Eigener Renderer, eigene Zerstörung, eigener Editor | Strata-Systeme übernehmen diese Aufgaben; externe Bibliotheken sind Grundlage, keine unangekündigte Ersatzengine |
 | P-06 | Fest | Modding, kein Multiplayer | Dokumentierte Daten-/Erweiterungsgrenzen; keine Netzwerkarchitektur als aktueller Umfang |
 
@@ -17,8 +17,8 @@ Stand: 2026-12-19. Die technische Grundlage v0.1 wurde unter Windows 11 abgenomm
 
 | ID | Status | Anforderung | Nachweis bei Umsetzung |
 | --- | --- | --- | --- |
-| R-01 | Fest, v0.2 GPU-Funktionsprüfung bestanden | Echte 3D-Welt, stilisierte Pixel-Art-Ausgabe | Tiefentest und 3D-Überdeckung in Testszene, eigener HLSL-Effekt, kontrollierte Ausgabeauflösung und GPU-Pixelstabilität bei Kamerapan |
-| R-02 | Fest, v0.2 GPU-Funktionsprüfung bestanden (Arbeitsparameter D-017) | Weiter Zoom, optionale Rotation/Neigung | Konfigurierbare Grenzen und unabhängige An/Aus-Modi; feste sowie nahe und weite Ansichten mit endlicher Projektion, korrekter Tiefenlage und geprüfter Bedienung |
+| R-01 | Fest, für v0.2 abgenommen | Echte 3D-Welt, stilisierte Pixel-Art-Ausgabe | Tiefentest und 3D-Überdeckung in Testszene, eigener HLSL-Effekt, kontrollierte Ausgabeauflösung und GPU-Pixelstabilität bei Kamerapan |
+| R-02 | Fest, für v0.2 abgenommen (Arbeitsparameter D-017) | Weiter Zoom, optionale Rotation/Neigung | Konfigurierbare Grenzen und unabhängige An/Aus-Modi; feste sowie nahe und weite Ansichten mit endlicher Projektion, korrekter Tiefenlage und geprüfter Bedienung |
 | W-01 | Fest | Große handgebaute, erweiterbare Welt | Weitere Autorenregion ohne Änderung der Engine-Logik laden; kein zufälliger Weltgenerator als Erfüllungsnachweis |
 | W-02 | Annahme A-001 | 10 × 10 km als Planungsszenario | Größen-/Präzisions- und Streamingtest erst nach Bestätigung; keine harte Weltgrenze daraus ableiten |
 | W-03 | Fest | Simulation außerhalb der Kamera | Gleiches kontrolliertes Ereignis mit sichtbarer und abgewandter Kamera ausführen; Zustandsvergleich mit dokumentierter Toleranz |

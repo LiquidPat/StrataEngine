@@ -1,6 +1,6 @@
 # Fortschritt
 
-Stand: 2026-12-19. **v0.2 in Abnahme.** Renderer und Kamera sind implementiert und auf Windows 11 mit Hardware-GPU funktional geprüft. Grafische Basisbenchmark-Wiederholungen folgen. Die ursprüngliche Dokumentationsbestandsaufnahme und die v0.1-Abnahme bleiben als Historie erhalten.
+Stand: 2026-12-19. **v0.2 abgenommen.** Renderer und Kamera sind implementiert und auf Windows 11 mit Hardware-GPU geprüft. 25 Tests, Kamerasteuerung, fünf grafische Basisläufe, CPU-Regressionslauf und Windows-CI sind nachgewiesen. Die ursprüngliche Dokumentationsbestandsaufnahme und die v0.1-Abnahme bleiben als Historie erhalten.
 
 ## Bestandsaufnahme
 
@@ -208,9 +208,59 @@ Zusätzlicher CPU-Basislauf: `dotnet run --project src/Strata.Sandbox/Strata.San
 ## v0.2 — 2026-12-19, Implementierung und Windows-11-Grafikprüfung (R-01/R-02/S-01)
 
 - Ausgangspunkt `b8d74cd` auf `main`, sauberer Arbeitsbaum, `origin` LiquidPat/StrataEngine. Alle acht Projektdokumente gelesen. Der bisher verifizierte WindowsDX12-/HLSL-/Bepu-Stack und alle Paketversionen bleiben erhalten. Engineversion 0.2.0; Testprojekt nun `net10.0-windows` aufgrund der Rendering-Referenz.
-- `PixelRenderer` nimmt Renderinstanzen und View-Projection-Matrix entgegen. Sandbox überführt Physik-Snapshots und Boden in Zeicheninstanzen; Rendering braucht Core und Physik für diesen Pfad nicht. `PixelCamera` hat konfigurierbare Grenzen, ortho 0,125–8, unabhängig zuschaltbares Yaw/Pitch, Pan mit erhaltenem Subpixelziel und pixelgerundeter Sichttranslation. Arbeitsparameter und Grenzen in D-017/D-018. Zusätzlich zum festen Benchmarkmodus gibt es den 900-Tick-Sweep mit pro Frame protokolliertem Zoom, Yaw und Pitch (D-019).
+- `PixelRenderer` nimmt Renderinstanzen und View-Projection-Matrix entgegen. Sandbox überführt Physik-Snapshots und Boden in Zeicheninstanzen. Rendering ist für diesen Pfad unabhängig von Core und Physik. `PixelCamera` hat konfigurierbare Grenzen, orthografischen Zoom 0,125–8, unabhängig zuschaltbares Yaw/Pitch, Pan mit erhaltenem Subpixelziel und gerundeter Sichttranslation. Arbeitsparameter und Grenzen in D-017/D-018. Zusätzlich zum festen Benchmarkmodus gibt es den 900-Tick-Sweep mit pro Frame protokolliertem Zoom, Yaw und Pitch (D-019).
 - `dotnet restore StrataEngine.slnx --force-evaluate` nach Änderung der Projektverweise und danach Locked-Restore erfolgreich. Release-Build 0 Warnungen / 0 Fehler. `dotnet test tests/Strata.Tests/Strata.Tests.csproj -c Release --no-build --no-restore`: **25 bestanden, 0 fehlgeschlagen, 0 übersprungen**, davon 15 neue Fälle für Grenzen, unabhängige Modi, Projektion, Pixelpan und Ausgabegrößen. Alle zehn v0.1-Tests bleiben erfolgreich.
 - `--verify-renderer`: Exitcode 0 auf Windows 11 Build 26200, AMD Radeon RX 9070 XT (`vendor=0x1002`, `adapterId=0x7550`), .NET 10.0.16. `Backend=DirectX12`, tatsächliche Geräte-/Adapter-/Queue-Handles vorhanden und PixelScene-HLSL (SM6) geladen. Tiefenüberdeckung, quantisierte Palette und Backbuffer-Pixel bei 960 × 540 (2×), 720 × 405 (1× mit Rändern), 384 × 216 (Point-Verkleinerung) vollständig erfolgreich.
 - `--verify-camera benchmarks/acceptance-v02/camera`: Exitcode 0, identisches internes GPU-Bild bei 0,25 Pixel Pan, danach exakt um einen Pixel auf beiden Achsen verschoben. 16 Kombinationen aus Nah-/Fernzoom, Pitchgrenzen und 0°/90°/180°/270° Yaw zeigten den erwarteten sichtbaren Würfel in der Mitte. Abschalten beider Orbitachsen stellte das feste GPU-Bild wieder her. Sechs 480 × 270 PNGs aus dem echten Render-Target geprüft (Standard, Nah, Fern, Drehung, steil und flach). Alle zeigten erwartete Ausschnitte, Geometrie, Tiefe und Pixelstil. Bei der Nahansicht ist der Ausschnitt am Rand bewusst beschnitten. Dateien und Logs lokal in `benchmarks/acceptance-v02/`.
 - `--verify-controls`: Exitcode 0, sechs PASS-Meldungen. Pause hält Tick 0 für 350 ms, N führt trotz wiederholtem KeyDown nur einen Schritt aus, Reset stellt 24 wache Boxen ab 2 m wieder her, Zoom hinein/zurück, ausgeschaltete Achsen ignorieren Dreh-/Neigungseingaben, separate Q-/E-Freigaben, Pan per kurzem und gehaltenem D samt Stopp nach KeyUp, Home-Reset sowie Fortsetzung bis alle 24 Boxen am Boden ruhen (Minimum Y 0,499 m, Tick 91). Eingabeereignisse stammen von der Kontrollprobe im DX12-Host. Physische Tasten wurden nicht betätigt.
 - Nächster Schritt: reproduzierbare Release-Messläufe mit statischer Kamera und Kamerafahrt, unabhängige Rohdatenkontrolle und abschließender Windows-CI-Lauf. Die Hardware-GPU-Zeit ist weiterhin nicht separat gemessen.
+
+## v0.2 — 2026-12-19, Windows-11-Benchmark und abschließende Abnahme (B-04/P-02/P-04/R-01/R-02/S-01)
+
+Implementierungscommit `8166ef89b96d6c8a9017e0c0a43f0a06f359d478` auf `origin/main` veröffentlicht, Remote-HEAD danach mit `git ls-remote` bestätigt. Alle fünf Messläufe erfolgreich beendet und ihre Umgebungsdateien belegen denselben Commit und einen sauberen Arbeitsbaum. Befehl für den festen Vergleichslauf und die Kamerafahrten:
+
+```powershell
+.\scripts\run-benchmark.ps1 -Bodies 100 -Warmup 10 -Seconds 60 -Camera fixed -Output benchmarks/win11-v02
+.\scripts\run-benchmark.ps1 -Bodies 100 -Warmup 10 -Seconds 60 -Camera sweep -Output benchmarks/win11-v02
+```
+
+Messbedingungen am 19.12.2026, 22:35–22:43 MEZ, wie bei v0.1: Windows 11 Pro x64 Build 26200, SDK 10.0.405, .NET 10.0.16, MonoGame Native / DX12 / MGCB 3.8.6.1, BepuPhysics 2.4.0. AMD Ryzen 9 5950X (16 Kerne / 32 logische Prozessoren), 34.279.645.184 Bytes RAM, AMD Radeon RX 9070 XT, Treiber 32.0.31021.5001, Energieprofil Ausbalanciert. Native DX12-Handles vorhanden. Ausgabe 960 × 540 im Fenster, intern 480 × 270, Immediate Present. 100 dynamische Boxen, eine statische Bodenbox, zwei Shapes, fester Reset alle 300 Simulations-Ticks und 10 s Aufwärmen je Lauf. Feste Kamera: Zoom 1, Yaw 38,29016°, Pitch 24,81565°. Alle Sweep-Läufe erreichten Zoom 0,125–8, Pitch 10–75° sowie die volle horizontale Drehung (beobachtet −179,70984° bis 179,89017° bei der 0,4°-Schrittweite).
+
+| Start MEZ / Modus | Dauer (s) | Frame-Stichproben | FPS (Frameintervalle) | p50 (ms) | p95 (ms) | p99 (ms) | Schlechtester Frame (ms) | Überlastete Updates |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 22:35:59 / fest | 60,000382 | 187.055 | 3.117,56 | 0,2828 | 0,5228 | 0,6637 | 1,8154 | 0 |
+| 22:37:15 / Sweep 1 | 60,000108 | 185.235 | 3.087,24 | 0,2869 | 0,5493 | 0,6749 | 2,2104 | 0 |
+| 22:38:31 / Sweep 2 | 60,000141 | 186.883 | 3.114,71 | 0,2839 | 0,5217 | 0,6691 | 1,8482 | 0 |
+| 22:39:47 / Sweep 3 (Ausreißer) | 60,000441 | 253.604 | 4.226,70 | 0,1611 | 0,4469 | 0,6509 | 998,7291 | 19 |
+| 22:41:35 / Sweep 4 (Wiederholung) | 60,000252 | 187.217 | 3.120,27 | 0,2827 | 0,5381 | 0,6669 | 2,8260 | 0 |
+
+| Lauf | Update-Mittel (ms) | Simulation pro Update, Mittel (ms) | Draw-Mittel (ms) | Wache Boxen, Mittel | Peak Working Set (MiB) | Max. Simulationsrückstand (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fest | 0,002394 | 0,001014 | 0,051165 | 41,43 | 274,37 | 16,6666 |
+| Sweep 1 | 0,002703 | 0,001057 | 0,050589 | 41,87 | 274,52 | 16,6665 |
+| Sweep 2 | 0,002763 | 0,001113 | 0,056340 | 41,51 | 274,66 | 16,6666 |
+| Sweep 3 | 0,002349 | 0,000772 | 0,052538 | 40,52 | 284,03 | 875,1723 |
+| Sweep 4 | 0,002631 | 0,000977 | 0,051348 | 41,35 | 274,71 | 16,6664 |
+
+Alle Läufe haben 3.599 Simulationsschritte, 11 Resets, 100 Boxen, wache Körper 0–100, eine statische Bodenbox und zwei Shapes. Allokationen einschließlich Recorder: 42.194.272 Bytes und je eine GC-Collection pro Generation in vier Läufen, im dritten Sweep 86.441.600 Bytes und je zwei Collections. Die drei stabilen Sweep-Läufe (1, 2 und 4) liegen mit 3.087–3.120 FPS und p95 0,522–0,549 ms auf dem Niveau der v0.1-Basiswerte (3.048–3.103 FPS, p95 0,594–0,605 ms).
+
+Im dritten Sweep lagen zehn Frameintervalle über 33,33 ms, darunter vier über 500 ms (998,729 / 736,914 / 631,625 / 519,059 ms). Beim längsten Frame lagen die zugeordneten CPU-Update-/Draw-Zeiten bei 0,0015 / 0,0484 ms. Die langen Intervalle fallen somit überwiegend in die übrige Framezeit, die auch Present und System-Scheduling umfasst. Die genaue Ursache ist mit diesen Messpunkten offen. In den Windows-System-/Anwendungsereignissen des Messintervalls wurden keine entsprechenden Grafik-/Hardware-/Strata-Warnungen oder -Fehler gefunden. Der Festzeittakt erholte sich auf 16,5602 ms Rückstand am Laufende und die vollständige Tickzahl blieb erhalten. Eine zusätzliche Wiederholung zeigte 3.120,27 FPS, schlechtesten Frame 2,826 ms und keine Überlast. Alle Messwerte einschließlich des Ausreißers bleiben erhalten. Die spätere gemischte Leistungsabnahme und separate GPU-Zeitmessung stehen weiterhin aus.
+
+Die unabhängige Rohdatenprüfung mit Python für **999.994 Frame-Stichproben** aus allen fünf Läufen war erfolgreich. Geprüft wurden CSV-Zeilen, monotone Frame-/Tickfolge, Körper-/Shape-Zahlen, Aktivität, Reset-Zeitpunkte, Framezeiten/Perzentile und Mittelwerte. Die Kamerakonfiguration jedes Frames wurde gegen den zugehörigen Tick geprüft, der tatsächliche Rückstand und die Überlastübergänge gegen den Ablauf der Festzeituhr. Für alle Läufe wurde der erwartete Kamerabereich bestätigt. Rohdaten in `benchmarks/win11-v02/`, Prüfergebnis mit SHA-256 aller CSVs und Prüfskript in `benchmarks/acceptance-v02/benchmark-verification.json` und `verify_benchmarks.py` (lokal ignoriert). GPU-Zeit bleibt `null`.
+
+### Abschlussprüfungen
+
+- Lokale Wiederholung nach `dotnet clean StrataEngine.slnx -c Release`, Tool-Restore, Locked-Restore und Release-Build erfolgreich, 0 Warnungen / 0 Fehler. Native Runtime `mgruntime.dll` vorhanden (2.630.144 Bytes), `PixelScene.xnb` (10.273 Bytes), `Strata.Sandbox.exe` (162.304 Bytes). Content-Header `XNBG`, MGFX 11 Profil 2 (DX12) bestätigt. **25/25 Tests** wiederholt bestanden, 672 ms, TRX `tests/Strata.Tests/TestResults/windows-v02.trx`.
+- Alle drei Hardware-Grafikdiagnosen `--verify-renderer`, `--verify-camera benchmarks/acceptance-v02/camera-final`, `--verify-controls` erneut mit Exitcode 0. Die sechs GPU-PNGs wurden bytegenau reproduziert. Reale, normale Sandbox-Fensterprüfung mit Mausrad von 1,000 bis 8,000, danach 0,125 und zurück auf 1,017. Boden, nahe Boxflächen und ferne komplette Szene sichtbar. Maximieren zeigte zentrierte, ganzzahlige 3×-Pixel-Ausgabe mit schwarzen Rändern, Wiederherstellen die normale 2×-Ausgabe. Normales Fenster regulär geschlossen, Exitcode 0. Externe synthetische Q-Tastendrücke wurden im SDL-Fenster erneut nicht beobachtet. Drehungs-, Neigungs-, Pan- und Reset-Funktion sind durch die programmgesteuerte Kontrollprobe desselben Eingabepfads und GPU-Ansichten nachgewiesen. Eine physische Tastaturprüfung wurde nicht durchgeführt.
+- CPU-Regression `--physics-baseline benchmarks/acceptance-v02/physics`: 300 Aufwärmticks, 3.000 Mess-Ticks bei 60 Hz, 100 Boxen, 1 statischer Körper, 2 Shapes, 9 Resets, aktive Körper 0 / 41,48 / 100 (min. / Mittel / max.). CPU-Simulationszeit pro Tick Mittel 0,176957 ms, p50 0,0682 ms, p95 0,4970 ms, p99 0,5531 ms, Maximum 1,4077 ms. Unabhängiger CSV-Abgleich erfolgreich.
+- [Windows-CI 50542711418](https://github.com/LiquidPat/StrataEngine/actions/runs/50542711418) für Commit `8166ef8` abgeschlossen mit `success`. Alle Schritte erfolgreich, darunter Toolchain, Locked-Restore, Release/HLSL, DX12-Content-Header, Tests, Benchmarkskript-Syntax, CPU-Basislauf und beide Artifact-Uploads. [Testresultate](https://github.com/LiquidPat/StrataEngine/actions/runs/50542711418/artifacts/17331527505), [CPU-Basislauf](https://github.com/LiquidPat/StrataEngine/actions/runs/50542711418/artifacts/17330789551). Die GPU-Abnahme stammt vom Windows-11-Zielrechner.
+
+| ROADMAP-v0.2-Abnahme | Ergebnis |
+| --- | --- |
+| Eigener Renderablauf, DX12, Tiefentest und Point-Ausgabe | Bestanden – vom Physikzustand unabhängige Renderinstanzen, GPU-Readbacks bei drei Ausgabeauflösungen, echter HLSL-Effekt |
+| Pixelstabilität | Bestanden – exakter GPU-Pixelvergleich bei Subpixel- und Ganzpixel-Pan, Kameramathematik über drei Zoomstufen |
+| Weiter Zoom und zuschaltbare Drehung/Neigung | Bestanden – 0,125–8, 10–75°, umlaufende Drehung, GPU-Test mit 16 Kombinationen und sechs visuell geprüften Referenzbildern; Mausrad- und Kontrollprobe |
+| Regression und Basisbenchmark | Bestanden – 25 Tests, CPU-Basislauf, fester Referenzlauf, drei stabile Sweep-Läufe und ein zusätzlicher dokumentierter Ausreißer mit Rückstand wieder unter einem Tick |
+| Reproduzierbarkeit und Dokumentation | Bestanden – Locked-Restore, Clean-Release-Build, Shader-Header, gleiche GPU-Captures, Windows-CI, aktualisierte README, Roadmap, Architektur, Entscheidungen und Anforderungen |
+
+**v0.2 abgeschlossen.** Der nächste Meilenstein ist v0.3 (Welt und Simulationszustand). Die Koordinatenpräzision und Tiefenreichweite für die Großwelt sind vor der entsprechenden Weltabnahme zu prüfen.

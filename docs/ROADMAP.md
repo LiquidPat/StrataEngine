@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 2026-12-19. Der Dokumentationsstart und v0.1 einschließlich Windows-11-/GPU-Abnahme sind abgeschlossen. v0.2 befindet sich in Abnahme. Diese Phasen beruhen auf den zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar.
+Stand: 2026-12-19. Der Dokumentationsstart sowie v0.1 und v0.2 einschließlich Windows-11-/GPU-Abnahme sind abgeschlossen. Diese Phasen beruhen auf den zugänglichen Anforderungen. Der frühere Detailplan aus `Engine_Konzept_v0.1.md` war nicht verfügbar.
 
 ## v0.1 — Technische Grundlage und verifizierte Testszene
 
@@ -38,6 +38,8 @@ Auf einem Arbeitsrechner ohne Windows/GPU können Dokumentation, Projektstruktur
 ## v0.2 — Renderer und Kamera (R-01/R-02)
 
 **Ziel:** Wiederverwendbarer eigener Renderablauf mit 3D-Tiefe, stabiler Pixel-Ausgabe und einem steuerbaren orthografischen Kameramodell.
+
+**Status:** Abgenommen. Die tatsächlichen GPU-Readbacks, die visuellen Prüfungen, die Kamera- und Physikregression sowie die fünf grafischen Basisläufe einschließlich eines untersuchten Ausreißers sind in [PROGRESS.md](PROGRESS.md) dokumentiert. Nächster Meilenstein ist v0.3.
 
 **Umfang und Abnahme:**
 
