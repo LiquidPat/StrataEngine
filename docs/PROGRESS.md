@@ -85,4 +85,4 @@ Neue Einträge nennen Datum, Meilenstein/Anforderungs-IDs, Änderung, genaue Pr�
 
 - Implementierungscommit `6dbc031` erfolgreich nach `origin/main` gepusht; vollständigen Diff, Dateihygiene und 20 lokale Dokumentationslinks geprüft.
 - [CI-Lauf 50535361627](https://github.com/LiquidPat/StrataEngine/actions/runs/50535361627) startete auf Windows Server 2025, Build 26100. Er brach im Job-Setup ab: GitHub Actions konnte den offiziellen SHA `26b0ec14cb23fa6904739307f278c14f94c95bf1` von `actions/setup-dotnet` trotz bestätigter Git-Referenz nicht auflösen. Restore, Build, Tests und CPU-Basislauf wurden in diesem Versuch nicht ausgeführt.
-- Die referenzierten Actions werden deshalb mit ihren geprüften exakten Release-Tags v6.1.0, v5.4.0 und v6.0.0 aufgerufen. SDK-/Paket-/Tool-Pins bleiben bestehen. Erneuter CI-Lauf folgt.
+- Die erste Retry-Änderung `009f557` korrigierte die fehlerhafte Referenz noch nicht. Vollständigen SHA `26b0ec14cb23fa6904739307f278c14f94c95bf1` anhand des offiziellen Release-Tags v5.4.0 erneut abgerufen und eingesetzt; alle drei Actions auf vollständige Release-SHAs geprüft. Erneuter CI-Lauf folgt.
